@@ -10,4 +10,5 @@ export const site = {
   behancePog: 'https://www.behance.net/gallery/235138187/POG-Brand-Identity',
   // Topout is not on Behance yet: the profile until the project is published, then swap in its gallery URL
   behanceTopout: 'https://www.behance.net/guleranangel',
+  behanceMai: 'https://www.behance.net/gallery/259362819/One-Face-Six-Words-Swiss-Poster-Series',
 };

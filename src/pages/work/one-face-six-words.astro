@@ -1,0 +1,110 @@
+---
+import Base from '../../layouts/Base.astro';
+import CaseHero from '../../components/CaseHero.astro';
+import Film from '../../components/Film.astro';
+import Chapter from '../../components/Chapter.astro';
+import Intro from '../../components/Intro.astro';
+import Caption from '../../components/Caption.astro';
+import Picture from '../../components/Picture.astro';
+import Credits from '../../components/Credits.astro';
+import NextProject from '../../components/NextProject.astro';
+import Contact from '../../components/Contact.astro';
+import { site } from '../../data/site';
+import { WORDS } from '../../data/one-face-six-words';
+
+const full = '(min-width: 1440px) 1312px, (min-width: 1200px) calc(100vw - 128px), (min-width: 768px) calc(100vw - 80px), calc(100vw - 40px)';
+const half = '(min-width: 1440px) 640px, (min-width: 768px) 46vw, calc(100vw - 40px)';
+// Every poster is 3578 × 5031 in Figma, shown two to a row
+const POSTER = 'aspect-ratio:640/900';
+---
+<Base
+  title="One Face, Six Words case study | Angel Guleran"
+  description="One Face, Six Words: portraits of Mai, a Korean live streamer, as a collage and a series of Swiss posters, each built around one Korean word. Case study by Angel Guleran."
+  center="Case study: One Face, Six Words"
+  ogImage="/og-one-face-six-words.jpg"
+>
+  <CaseHero
+    num="04"
+    title="One Face, Six Words"
+    lead="A poster series built on one rule: the face stays, the word changes."
+    info={[
+      ['Sector', 'Editorial, self-initiated'],
+      ['Year', '2026'],
+      ['Role', 'Art direction · Type · Layout'],
+      ['Scope', 'Collage to poster series'],
+    ]}
+    overview="Portraits of Mai, a Korean live streamer, on a brief I set myself: how many ways can one grid hold a face? The first answer was a print collage, the rest a set of Swiss posters."
+    deliverables="Collage, posters and a book chapter"
+    typeface="Aeonik, Noto Sans KR and Geist Mono"
+    deck={site.behanceMai}
+    next={{ name: 'Topout', href: '/work/topout' }}
+  />
+
+  <Film image="mai-wall" label="A wall of the posters in five columns, black and white portraits of Mai with Korean and English type, running off every edge" left="Fig. 01 / The wall" right="Collage and posters · 2026" />
+
+  <Chapter tag="The idea" id="ch-idea">
+    <Intro
+      label="Idea"
+      statement="One face, one word at a time."
+      statementWidth={560}
+      body="The face stays the same across the series. What changes is the word, and each word decides how the page is built. It started with a collage around her name and grew one Korean word at a time."
+      rows={[
+        ['Subject', 'Mai, a Korean live streamer'],
+        ['Rule', 'The face stays, the word changes'],
+        ['Words', '<span lang="ko">초점, 이름, 조각, 격자, 목소리, 선</span>'],
+        ['Language', 'English and Hangul, no romanisation'],
+      ]}
+    />
+  </Chapter>
+
+  {WORDS.map((w, wi) => (
+    <Chapter tag={`${w.n} / ${w.en}`} id={`ch-${w.en.toLowerCase()}`}>
+      <Intro
+        label={w.ko}
+        statement={w.statement}
+        statementWidth={560}
+        body={w.body}
+        rows={[['Word', `<span lang="ko">${w.ko}</span>, ${w.en.toLowerCase()}`], ['Rule', w.rule]]}
+      />
+      {Array.from({ length: Math.ceil(w.posters.length / 2) }, (_, r) => (
+        <div class="fig-row">
+          {w.posters.slice(r * 2, r * 2 + 2).map((p, i) => (
+            <figure class="fig">
+              <div class="media" style={`${POSTER}; background:${p.bg}`}><Picture name={p.img} alt={p.alt} sizes={half} /></div>
+              <Caption left={`Fig. ${wi + 1}.${r * 2 + i + 1} / ${p.title}`} right={p.kind} />
+            </figure>
+          ))}
+        </div>
+      ))}
+    </Chapter>
+  ))}
+
+  <Chapter tag="07 / Closer" id="ch-closer">
+    <Intro
+      label="Detail"
+      statement="Made to be read up close."
+      statementWidth={560}
+      body="The posters were made for print, so the small things carry as much as the whole: the grain, the small type and the gaps between the squares."
+    />
+    <figure class="fig">
+      <div class="media" style="aspect-ratio:1; background:#ecebe6"><Picture name="mai-details" alt="Four close crops from the posters: blurred bands with her eyes in focus, the letter 한 on a black grid, her face behind fine guide lines, and a day of photos in time-stamped squares" sizes={full} /></div>
+      <Caption left="Fig. 7.1 / Details" right="Crops from the posters" />
+    </figure>
+  </Chapter>
+
+  <Credits
+    lines={['Collage, posters and a book chapter.']}
+    rows={[
+      ['Design', 'Angel Guleran'],
+      ['Year', '2026'],
+      ['Tools', 'Figma'],
+      ['Typeface', 'Aeonik · Noto Sans KR · Geist Mono'],
+      ['Format', 'Print, in the portfolio book'],
+    ]}
+    deck={site.behanceMai}
+  />
+
+  <NextProject num="01" name="Topout" href="/work/topout" desc="A brand for a bouldering gym, built around one wall that lights the way." thumb="topout-thumb" thumbAlt="The Topout wordmark over a field of orange dots" />
+
+  <Contact />
+</Base>

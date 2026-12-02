@@ -10,6 +10,8 @@ import '../styles/wall.css';
 import manifest from '../../public/os/work/manifest.json';
 import stills from '../../public/os/gallery/stills.json';
 import { buildGallery } from '../data/gallery.mjs';
+import images from '../data/images.json';
+import { POSTERS } from '../data/one-face-six-words';
 
 // Every module of each Behance presentation, in Behance order (built by the media script into public/os/work)
 type Mod = { p: string; n: string; slug: string; title: string; type: 'image' | 'video'; w: number; h: number };
@@ -34,6 +36,25 @@ const PROJECTS = [
   { id: 'pog', name: 'POG', sector: 'Streaming and gaming', color: '#ff005d', url: '/work/pog',
     desc: 'An identity for a streamer and content creator, built around a character with a whole range of reactions, so the brand can react as fast as chat does.' }
 ].map((p) => ({ ...p, files: filesOf(p.id) }));
+
+// One Face, Six Words opens in its own poster viewer: every poster with its Korean word, from the site's image set
+type Img = { width: number; height: number; widths: number[]; v: string };
+const IMGS = images as Record<string, Img>;
+const imgUrl = (name: string, w: number) => `/img/${name}-${w}.webp?v=${IMGS[name].v}`;
+PROJECTS.push({
+  id: 'mai', name: 'One Face, Six Words', sector: 'Poster series', color: '#ecebe6', url: '/work/one-face-six-words', kind: 'posters',
+  desc: 'Portraits of Mai, a Korean live streamer, on a brief I set myself: how many ways can one grid hold a face? Six Korean words, six ways to build a page.',
+  files: POSTERS.map((p, i) => {
+    const im = IMGS[p.img];
+    return {
+      type: 'image', n: String(i + 1).padStart(2, '0'), name: p.file, cap: `${p.title}, ${p.ko} ${p.en}`, w: im.width, h: im.height,
+      ko: p.ko, en: p.en, note: p.note, alt: p.alt,
+      thumb: imgUrl(p.img, 400), tw: 400, th: Math.round((400 * im.height) / im.width),
+      src: imgUrl(p.img, 828), poster: imgUrl(p.img, 828),
+      srcset: im.widths.filter((w) => w >= 640).map((w) => `${imgUrl(p.img, w)} ${w}w`).join(', ')
+    };
+  })
+} as any);
 
 const data = {
   person: { name: site.name, role: site.role, base: 'Based in Romania', email: site.email, behance: site.behance, linkedin: site.linkedin },

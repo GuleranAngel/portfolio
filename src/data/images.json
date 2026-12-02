@@ -232,6 +232,21 @@
     "color": "rgb(8,8,8)",
     "v": "bda8ead2"
   },
+  "home-mai-wall": {
+    "width": 1664,
+    "height": 1040,
+    "widths": [
+      400,
+      640,
+      828,
+      1080,
+      1440,
+      1664
+    ],
+    "alpha": false,
+    "color": "rgb(248,248,248)",
+    "v": "5d529368"
+  },
   "home-pog-social": {
     "width": 1688,
     "height": 1040,
@@ -246,6 +261,247 @@
     "alpha": false,
     "color": "rgb(248,8,216)",
     "v": "71069e1c"
+  },
+  "mai-collage": {
+    "width": 1280,
+    "height": 1800,
+    "widths": [
+      400,
+      640,
+      828,
+      1080,
+      1280
+    ],
+    "alpha": false,
+    "color": "rgb(232,232,216)",
+    "v": "f46ffdb5"
+  },
+  "mai-details": {
+    "width": 1400,
+    "height": 1400,
+    "widths": [
+      400,
+      640,
+      828,
+      1080,
+      1400
+    ],
+    "alpha": false,
+    "color": "rgb(232,232,232)",
+    "v": "d2bc1531"
+  },
+  "mai-focus-1": {
+    "width": 1280,
+    "height": 1800,
+    "widths": [
+      400,
+      640,
+      828,
+      1080,
+      1280
+    ],
+    "alpha": false,
+    "color": "rgb(24,24,24)",
+    "v": "dfec80d2"
+  },
+  "mai-focus-2": {
+    "width": 1280,
+    "height": 1800,
+    "widths": [
+      400,
+      640,
+      828,
+      1080,
+      1280
+    ],
+    "alpha": false,
+    "color": "rgb(248,248,248)",
+    "v": "0a6d1947"
+  },
+  "mai-grid-3": {
+    "width": 1280,
+    "height": 1800,
+    "widths": [
+      400,
+      640,
+      828,
+      1080,
+      1280
+    ],
+    "alpha": false,
+    "color": "rgb(248,248,248)",
+    "v": "3a51afb7"
+  },
+  "mai-grid-bands": {
+    "width": 1280,
+    "height": 1800,
+    "widths": [
+      400,
+      640,
+      828,
+      1080,
+      1280
+    ],
+    "alpha": false,
+    "color": "rgb(248,248,248)",
+    "v": "ea61f56b"
+  },
+  "mai-grid-dark": {
+    "width": 1280,
+    "height": 1800,
+    "widths": [
+      400,
+      640,
+      828,
+      1080,
+      1280
+    ],
+    "alpha": false,
+    "color": "rgb(8,8,8)",
+    "v": "bc7c48d1"
+  },
+  "mai-grid-letter": {
+    "width": 1280,
+    "height": 1800,
+    "widths": [
+      400,
+      640,
+      828,
+      1080,
+      1280
+    ],
+    "alpha": false,
+    "color": "rgb(248,248,248)",
+    "v": "479709c7"
+  },
+  "mai-grid-moved": {
+    "width": 1280,
+    "height": 1800,
+    "widths": [
+      400,
+      640,
+      828,
+      1080,
+      1280
+    ],
+    "alpha": false,
+    "color": "rgb(248,248,248)",
+    "v": "d0273de6"
+  },
+  "mai-line-1": {
+    "width": 1280,
+    "height": 1800,
+    "widths": [
+      400,
+      640,
+      828,
+      1080,
+      1280
+    ],
+    "alpha": false,
+    "color": "rgb(8,8,8)",
+    "v": "8bc814fd"
+  },
+  "mai-line-2": {
+    "width": 1280,
+    "height": 1800,
+    "widths": [
+      400,
+      640,
+      828,
+      1080,
+      1280
+    ],
+    "alpha": false,
+    "color": "rgb(248,248,248)",
+    "v": "d57059a4"
+  },
+  "mai-name": {
+    "width": 1280,
+    "height": 1800,
+    "widths": [
+      400,
+      640,
+      828,
+      1080,
+      1280
+    ],
+    "alpha": false,
+    "color": "rgb(248,248,248)",
+    "v": "64381b2c"
+  },
+  "mai-pieces-1": {
+    "width": 1280,
+    "height": 1800,
+    "widths": [
+      400,
+      640,
+      828,
+      1080,
+      1280
+    ],
+    "alpha": false,
+    "color": "rgb(248,248,248)",
+    "v": "bd84a564"
+  },
+  "mai-pieces-2": {
+    "width": 1280,
+    "height": 1800,
+    "widths": [
+      400,
+      640,
+      828,
+      1080,
+      1280
+    ],
+    "alpha": false,
+    "color": "rgb(248,248,248)",
+    "v": "4aa1a049"
+  },
+  "mai-voice-1": {
+    "width": 1280,
+    "height": 1800,
+    "widths": [
+      400,
+      640,
+      828,
+      1080,
+      1280
+    ],
+    "alpha": false,
+    "color": "rgb(248,248,248)",
+    "v": "de2cf652"
+  },
+  "mai-voice-2": {
+    "width": 1280,
+    "height": 1800,
+    "widths": [
+      400,
+      640,
+      828,
+      1080,
+      1280
+    ],
+    "alpha": false,
+    "color": "rgb(248,248,248)",
+    "v": "493d35cc"
+  },
+  "mai-wall": {
+    "width": 2880,
+    "height": 1620,
+    "widths": [
+      400,
+      640,
+      828,
+      1080,
+      1440,
+      1920,
+      2624,
+      2880
+    ],
+    "alpha": false,
+    "color": "rgb(248,248,248)",
+    "v": "3be45a20"
   },
   "pog-bucket-hat": {
     "width": 1000,

@@ -1,4 +1,4 @@
-Instrument Sans, Fragment Mono, Poppins and Caveat (used on the Angel OS sticky note) are licensed under the SIL Open Font License 1.1.
+Instrument Sans, Fragment Mono, Poppins, Caveat (used on the Angel OS sticky note) and Noto Sans KR (subset to the Hangul on One Face, Six Words) are licensed under the SIL Open Font License 1.1.
 
 === Caveat ===
 Copyright 2014 The Caveat Project Authors (https://github.com/googlefonts/caveat)
@@ -287,3 +287,8 @@ INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
 DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
+
+=== Noto Sans KR ===
+Copyright 2014-2021 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'.
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+https://scripts.sil.org/OFL

@@ -18,6 +18,8 @@ function ctxFor(win) {
     open: (id, opts, from) => open(id, opts, from),
     say,
     setTitle: (t) => setTitle(win, t),
+    // a control in the title bar (the poster viewer's view toggle), cleared when the window shows something else
+    tools: (node) => { const bar = win.el.querySelector('.win__bar'); bar.querySelectorAll('.win__tools').forEach((n) => n.remove()); node.classList.add('win__tools'); node.addEventListener('pointerdown', (e) => e.stopPropagation()); node.addEventListener('dblclick', (e) => e.stopPropagation()); bar.appendChild(node); },
     route: (r) => { win.route = r; if (active === win) setRoute(r); },
     menu: (items, e) => showMenuAt(items, e.clientX, e.clientY),
     close: () => closeWin(win)
@@ -63,10 +65,11 @@ function build(win, id, opts) {
   win.el.classList.toggle('win--dark', !!app.dark);
   win.body.querySelectorAll('video').forEach((v) => v.pause());
   win.body.innerHTML = '';
+  win.el.querySelectorAll('.win__bar .win__tools').forEach((n) => n.remove());
   win.ctx = ctxFor(win);
   setTitle(win, app.title);
   app.build(win.body, opts, win.ctx);
-  win.body.classList.toggle('win__body--fixed', ['viewer', 'case', 'doom'].includes(id));
+  win.body.classList.toggle('win__body--fixed', ['viewer', 'case', 'doom', 'mai'].includes(id));
 }
 
 function createWin(id, key, app, from) {
@@ -270,6 +273,7 @@ const ICONS = [
   { id: 'topout', label: 'Topout', html: glyph('folder', { p: P.topout }), app: 'topout', p: P.topout },
   { id: 'atlas', label: 'Atlas Pay', html: glyph('folder', { p: P.atlas }), app: 'atlas', p: P.atlas },
   { id: 'pog', label: 'POG', html: glyph('folder', { p: P.pog }), app: 'pog', p: P.pog },
+  { id: 'mai', label: 'One Face, Six Words', html: glyph('posters', { p: P.mai }), app: 'mai', p: P.mai },
   { id: 'about', label: 'about.txt', html: glyph('file', { ext: 'TXT' }), app: 'about' },
   { id: 'contact', label: 'contact.vcf', html: glyph('file', { ext: 'VCF' }), app: 'contact' },
   { id: 'gallery', label: 'gallery.exe', html: glyph('capsule'), app: 'gallery' },
@@ -466,7 +470,7 @@ const link = (url) => () => window.open(url, '_blank', 'noopener');
 const MENUS = [
   ['Angel OS', [['Welcome', () => open('welcome')], ['About this site', () => open('about')], '-', ['Switch to normal website', goNormal], ['Restart', () => restart()]]],
   ['File', [['New Work window', () => open('work'), 'Alt N'], ['Close window', () => active && closeWin(active), 'Alt W'], ['Close all windows', closeAll]]],
-  ['Work', [['Topout', () => open('topout')], ['Atlas Pay', () => open('atlas')], ['POG', () => open('pog')], '-', ['gallery.exe', () => open('gallery')], ['DOOM.exe', () => open('doom')], ['Terminal', () => open('term')]]],
+  ['Work', [['Topout', () => open('topout')], ['Atlas Pay', () => open('atlas')], ['POG', () => open('pog')], ['One Face, Six Words', () => open('mai')], '-', ['gallery.exe', () => open('gallery')], ['DOOM.exe', () => open('doom')], ['Terminal', () => open('term')]]],
   ['View', [['Clean up icons', cleanUp], ['Tidy windows', tidy], '-', ...Object.keys(WALLS).map((k) => [`Wallpaper: ${k}`, () => setWall($('#wall'), k)])]],
   ['Contact', [['Write an email…', () => open('mail')], ['Copy email address', () => copyEmail({ say })], ['Contact card', () => open('contact')], '-', ['Behance', link(PERSON.behance)], ['LinkedIn', link(PERSON.linkedin)]]]
 ];
@@ -544,6 +548,7 @@ window.addEventListener('keydown', (e) => {
   if (active && active.ctx && active.ctx.step && (e.key === 'ArrowRight' || e.key === 'ArrowLeft') && !e.target.closest('input, textarea, [role=menu], .menubar')) {
     e.preventDefault(); active.ctx.step(e.key === 'ArrowRight' ? 1 : -1);
   }
+  if (active && active.ctx && active.ctx.key && !e.ctrlKey && !e.metaKey && !e.altKey && !e.target.closest('input, textarea, [role=menu], .menubar') && active.ctx.key(e)) e.preventDefault();
   if (active && active.ctx && active.ctx.zoom && ['+', '=', '-', '0'].includes(e.key) && !e.ctrlKey && !e.metaKey && !e.target.closest('input, textarea, [role=menu], .menubar')) {
     e.preventDefault(); active.ctx.zoom(e.key);
   }
@@ -564,7 +569,7 @@ clock($('#clock'), true);
 setWall($('#wall'), savedWall());
 addEventListener('resize', () => icons.forEach((ic) => { if (ic.x > vw() - ICON_W || ic.y > vh() - ICON_H) { const p = slot(icons.indexOf(ic)); ic.x = p.x; ic.y = p.y; ic.el.style.transform = `translate(${ic.x}px, ${ic.y}px)`; } }));
 
-const LINES = ['ANGEL OS 3.0', '', 'checking type systems ............ ok', 'loading 3d holds .................. ok', 'mounting /work/topout ............. ok', 'mounting /work/atlas-pay .......... ok', 'mounting /work/pog ................ ok'];
+const LINES = ['ANGEL OS 3.0', '', 'checking type systems ............ ok', 'loading 3d holds .................. ok', 'mounting /work/topout ............. ok', 'mounting /work/atlas-pay .......... ok', 'mounting /work/pog ................ ok', 'mounting /work/one-face-six-words . ok'];
 let booted = false, timers = [];
 function start() {
   if (booted) return;

@@ -14,6 +14,7 @@ function ctxFor(sheet) {
     open: (id, opts, from) => openSheet(id, opts, from),
     say,
     setTitle: (t) => { sheet.el.querySelector('.sheet__title').textContent = t; },
+    tools: (node) => { const sp = sheet.el.querySelector('.sheet__spacer'); node.classList.add('sheet__tools'); sp.replaceWith(node); },
     route: () => {},
     menu: (items) => actionSheet(items),
     close: () => history.back()
@@ -162,6 +163,7 @@ const APPS_HOME = {
   topout: { label: 'Topout', html: glyph('folder', { p: P.topout }), app: 'topout', p: P.topout },
   atlas: { label: 'Atlas Pay', html: glyph('folder', { p: P.atlas }), app: 'atlas', p: P.atlas },
   pog: { label: 'POG', html: glyph('folder', { p: P.pog }), app: 'pog', p: P.pog },
+  mai: { label: 'One Face,<br>Six Words', html: glyph('posters', { p: P.mai }), app: 'mai', p: P.mai },
   work: { label: 'Work', html: '<span class="tile tile--hot" aria-hidden="true"><span class="dock-folder"></span></span>', app: 'work' },
   gallery: { label: 'gallery.exe', html: '<span class="tile tile--gallery" aria-hidden="true"><span class="dock-capsule"><i></i><i></i></span></span>', app: 'gallery' },
   hello: { label: 'Hello', html: '<span class="tile tile--paper" aria-hidden="true">Hi</span>', app: 'welcome' },

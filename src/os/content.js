@@ -27,12 +27,14 @@ FOLDERS.Work = [
   { type: 'folder', name: 'Topout', id: 'topout' },
   { type: 'folder', name: 'Atlas Pay', id: 'atlas' },
   { type: 'folder', name: 'POG', id: 'pog' },
+  { type: 'posters', name: 'One Face, Six Words', id: 'mai' },
   { type: 'text', name: 'about.txt' },
   { type: 'contact', name: 'contact.vcf' }
 ];
 export const SIDEBAR = ['Work', 'Topout', 'Atlas Pay', 'POG'];
 
 export function glyph(kind, opts = {}) {
+  if (kind === 'posters') return `<span class="glyph glyph--posters" aria-hidden="true"><i></i><i style="background-image:url('${opts.p ? opts.p.files[0].thumb : ''}')"></i></span>`;
   if (kind === 'folder') return `<span class="glyph glyph--folder" style="--g1:${opts.p ? opts.p.color : '#e4e1d9'}" aria-hidden="true"></span>`;
   if (kind === 'site') return '<span class="glyph glyph--site" aria-hidden="true"><i></i></span>';
   if (kind === 'capsule') return '<span class="glyph glyph--capsule" aria-hidden="true"><i></i><i></i></span>';
@@ -62,6 +64,7 @@ function thumb(f) {
     return `<span class="file__thumb"><img data-src="${f.thumb}" alt="" decoding="async" width="${f.tw}" height="${f.th}">${f.type === 'video' ? '<span class="file__kind">Video</span>' : ''}</span>`;
   }
   if (f.type === 'folder') return `<span class="file__thumb file__thumb--bare">${glyph('folder', { p: PROJECT_OF[f.name] })}</span>`;
+  if (f.type === 'posters') return `<span class="file__thumb file__thumb--bare">${glyph('posters', { p: PROJECT_BY_ID[f.id] })}</span>`;
   return `<span class="file__thumb file__thumb--bare">${glyph('file', { ext: f.name.split('.').pop().toUpperCase() })}</span>`;
 }
 
@@ -86,7 +89,7 @@ function folder(body, { name = 'Work' } = {}, ctx) {
       : '';
     const head = p
       ? `<header class="folder__head"><div><h2>${esc(p.name)}</h2><p>${esc(p.desc)}</p></div><a class="os-btn" href="${caseUrl(p)}" data-case>Read the case study</a></header>`
-      : `<header class="folder__head"><div><h2>Selected work</h2><p>Three brands, each built from one idea. Open a folder to look around.</p></div></header>`;
+      : `<header class="folder__head"><div><h2>Selected work</h2><p>Three brands and a poster series, each built from one idea. Open one to look around.</p></div></header>`;
     const hint = ctx.mode === 'desk' ? 'Double-click to open' : 'Tap to open';
     body.innerHTML = `<div class="folder ${side ? '' : 'folder--solo'}">${side}<div class="folder__main">${head}
       <ul class="folder__grid" role="list">${files.map((f, i) => `<li><button type="button" class="file" data-i="${i}">${thumb(f)}<span class="file__name">${esc(f.name)}</span></button></li>`).join('')}</ul>
@@ -98,6 +101,7 @@ function folder(body, { name = 'Work' } = {}, ctx) {
     body.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => render(b.dataset.go)));
     const openFile = (f, b) => {
       if (f.type === 'folder') return ctx.mode === 'desk' ? render(f.name) : ctx.open(f.id, {}, b);
+      if (f.type === 'posters') return ctx.open(f.id, {}, b);
       if (f.type === 'text') return ctx.open('about', {}, b);
       if (f.type === 'contact') return ctx.open('contact', {}, b);
       const list = files.filter((x) => x.type === 'image' || x.type === 'video');
@@ -479,9 +483,9 @@ function terminal(body, _o, ctx) {
   const hist = store.get('history') || [];
   let hi = hist.length;
   const setCwd = (c) => { cwd = c; cwdEl.textContent = c; };
-  const FILES = { '~': ['work/', 'board-b/', 'about.txt', 'contact.vcf'], '~/board-b': ['note.txt', 'route.lock'], '~/work': ['topout/', 'atlas-pay/', 'pog/'] };
+  const FILES = { '~': ['work/', 'board-b/', 'about.txt', 'contact.vcf'], '~/board-b': ['note.txt', 'route.lock'], '~/work': ['topout/', 'atlas-pay/', 'pog/', 'one-face-six-words/'] };
   const cmds = {
-    help: () => print('<b>ls</b>            list the files here\n<b>cd</b> <i>dir</i>        change folder\n<b>cat</b> <i>file</i>      read a file\n<b>open</b> <i>name</i>     topout | atlas | pog | about | contact\n<b>whoami</b>        who made this\n<b>email</b>         write to Angel\n<b>site</b>          switch to the normal website\n<b>history</b>, <b>date</b>, <b>clear</b>, <b>exit</b>\n\n<span class="dim">Not every command is on this list.\nPsst. There\'s a secret route locked on Board B. Type <b>cd board-b</b> to start.</span>'),
+    help: () => print('<b>ls</b>            list the files here\n<b>cd</b> <i>dir</i>        change folder\n<b>cat</b> <i>file</i>      read a file\n<b>open</b> <i>name</i>     topout | atlas | pog | posters | about | contact\n<b>whoami</b>        who made this\n<b>email</b>         write to Angel\n<b>site</b>          switch to the normal website\n<b>history</b>, <b>date</b>, <b>clear</b>, <b>exit</b>\n\n<span class="dim">Not every command is on this list.\nPsst. There\'s a secret route locked on Board B. Type <b>cd board-b</b> to start.</span>'),
     ls: (a) => {
       const here = FILES[cwd] || [];
       print(((a.includes('-a') ? ['.', '..'] : []).concat(here)).join('   ') || '(empty)');
@@ -491,6 +495,7 @@ function terminal(body, _o, ctx) {
       if (t === '~' || t === '..' || t === '/') return setCwd('~');
       const full = t.startsWith('~') ? t : (cwd === '~' ? '~/' : cwd + '/') + t;
       if (FILES[full]) { setCwd(full); if (full === '~/board-b') { print('note.txt   route.lock\n<span class="dim">opening note.txt</span>'); showNote(); } return; }
+      if (t.replace('work/', '') === 'one-face-six-words') { ctx.open('mai'); return print('opened it in a window'); }
       if (['topout', 'atlas-pay', 'atlas', 'pog'].includes(t.replace('work/', ''))) { ctx.open(t.includes('pog') ? 'pog' : t.includes('atlas') ? 'atlas' : 'topout'); return print('opened it in a window'); }
       print(`cd: no such folder: ${esc(t)}`);
     },
@@ -504,7 +509,7 @@ function terminal(body, _o, ctx) {
       if (f === 'contact.vcf') return print(`BEGIN:VCARD\nFN:${esc(PERSON.name)}\nEMAIL:${esc(PERSON.email)}\nURL:${esc(PERSON.behance)}\nEND:VCARD`);
       print(`cat: ${esc(a || '')}: no such file`);
     },
-    open: (a) => { if (/^\.?board-b\/?$/.test(a)) return cmds.cd('board-b'); const ok = ['topout', 'atlas', 'pog', 'about', 'contact', 'work'].includes(a); ok ? ctx.open(a) : print(`nothing called "${esc(a || '')}". Try: topout, atlas, pog, about, contact`); },
+    open: (a) => { if (/^\.?board-b\/?$/.test(a)) return cmds.cd('board-b'); if (a === 'posters' || a === 'one-face-six-words') return ctx.open('mai'); const ok = ['topout', 'atlas', 'pog', 'about', 'contact', 'work'].includes(a); ok ? ctx.open(a) : print(`nothing called "${esc(a || '')}". Try: topout, atlas, pog, posters, about, contact`); },
     whoami: () => print(`${esc(PERSON.name)}. ${esc(PERSON.role)}. ${esc(PERSON.base)}.`),
     email: () => { print(esc(PERSON.email)); ctx.open('mail'); },
     contact: () => cmds.email(),
@@ -598,13 +603,85 @@ function topped(body, _o, ctx) {
   });
 }
 
+// ---------------------------------------------------------------- One Face, Six Words
+// The poster series opens one poster at a time, with its Korean word; the toggle (or g) shows every poster in a grid.
+const ICON_ONE = '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><rect x="4.5" y="2.5" width="7" height="11" rx="1" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>';
+const ICON_GRID = '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><rect x="2.5" y="2.5" width="4.5" height="4.5" rx=".8" fill="none" stroke="currentColor" stroke-width="1.3"/><rect x="9" y="2.5" width="4.5" height="4.5" rx=".8" fill="none" stroke="currentColor" stroke-width="1.3"/><rect x="2.5" y="9" width="4.5" height="4.5" rx=".8" fill="none" stroke="currentColor" stroke-width="1.3"/><rect x="9" y="9" width="4.5" height="4.5" rx=".8" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>';
+const pad2 = (n) => String(n).padStart(2, '0');
+
+function posters(body, { idx = 0, view = 'one' } = {}, ctx) {
+  const p = PROJECT_BY_ID.mai, list = p.files, words = [...new Set(list.map((f) => f.ko))];
+  let i = Math.max(0, Math.min(list.length - 1, idx)), mode = view === 'grid' ? 'grid' : 'one';
+  const tile = (f, k, cls) => `<button type="button" class="${cls}" data-k="${k}" aria-label="${esc(f.cap)}"><img data-src="${f.thumb}" alt="" width="${f.tw}" height="${f.th}" decoding="async">${cls === 'pv__tile' ? `<span>${esc(f.name)}</span>` : ''}</button>`;
+  body.innerHTML = `<div class="pv" data-mode="${mode}">
+    <div class="pv__one">
+      <div class="pv__stage"><img class="pv__img" alt="" decoding="async"><button type="button" class="pv__nav pv__nav--prev" data-d="-1" aria-label="Previous poster">&larr;</button><button type="button" class="pv__nav pv__nav--next" data-d="1" aria-label="Next poster">&rarr;</button></div>
+      <aside class="pv__side" aria-live="polite"><p class="pv__count"></p><p class="pv__ko" lang="ko"></p><p class="pv__en"></p><p class="pv__note"></p><p class="pv__word"></p>
+        <div class="pv__foot"><a class="os-btn os-btn--hot" href="${p.url}" data-case>Read the case study</a>${ctx.mode === 'desk' ? '<p class="pv__hint">&larr; &rarr; to flip &nbsp; g for the grid</p>' : ''}</div></aside>
+      <ol class="pv__strip" role="list">${list.map((f, k) => `<li>${tile(f, k, 'pv__thumb')}</li>`).join('')}</ol>
+    </div>
+    <div class="pv__grid" hidden>
+      <header class="pv__head"><div><h2>${esc(p.name)}</h2><p>${esc(p.desc)}</p></div><a class="os-btn os-btn--hot" href="${p.url}" data-case>Read the case study</a></header>
+      <ul class="pv__tiles" role="list">${list.map((f, k) => `<li>${tile(f, k, 'pv__tile')}</li>`).join('')}</ul>
+      <p class="pv__status">${list.length} posters. ${ctx.mode === 'desk' ? 'Click one to open it, or press g to go back.' : 'Tap one to open it.'}</p>
+    </div></div>`;
+  const root = body.querySelector('.pv'), img = body.querySelector('.pv__img'), side = body.querySelector('.pv__side');
+  const one = body.querySelector('.pv__one'), grid = body.querySelector('.pv__grid'), strip = body.querySelector('.pv__strip');
+  const thumbs = [...strip.querySelectorAll('.pv__thumb')];
+  const toggle = document.createElement('div');
+  toggle.className = 'pv-toggle';
+  toggle.setAttribute('role', 'group');
+  toggle.setAttribute('aria-label', 'View');
+  toggle.innerHTML = `<button type="button" data-v="one" aria-label="One poster at a time">${ICON_ONE}</button><button type="button" data-v="grid" aria-label="All posters in a grid">${ICON_GRID}</button>`;
+  if (ctx.tools) ctx.tools(toggle); else root.prepend(toggle);
+
+  const preload = (k) => { const f = list[(k + list.length) % list.length]; const im = new Image(); im.srcset = f.srcset; im.sizes = '520px'; };
+  const show = (k) => {
+    i = (k + list.length) % list.length;
+    const f = list[i];
+    img.srcset = f.srcset; img.sizes = '(max-width: 760px) 90vw, 520px'; img.src = f.src; img.alt = f.alt;
+    side.querySelector('.pv__count').textContent = `${pad2(i + 1)} / ${pad2(list.length)}`;
+    side.querySelector('.pv__ko').textContent = f.ko;
+    side.querySelector('.pv__en').textContent = f.en;
+    side.querySelector('.pv__note').textContent = f.note;
+    side.querySelector('.pv__word').textContent = `Word ${words.indexOf(f.ko) + 1} of ${words.length}`;
+    thumbs.forEach((t, k2) => { if (k2 === i) t.setAttribute('aria-current', 'true'); else t.removeAttribute('aria-current'); });
+    const t = thumbs[i];
+    if (t && strip.scrollWidth > strip.clientWidth) strip.scrollTo({ left: t.parentElement.offsetLeft - strip.clientWidth / 2 + t.offsetWidth / 2, behavior: RM ? 'auto' : 'smooth' });
+    preload(i + 1); preload(i - 1);
+  };
+  const setMode = (m) => {
+    mode = m;
+    root.dataset.mode = m;
+    one.hidden = m !== 'one'; grid.hidden = m !== 'grid';
+    toggle.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === m)));
+    if (m === 'grid') { lazyImages(grid); const cur = grid.querySelector(`[data-k="${i}"]`); if (cur) cur.focus({ preventScroll: false }); }
+  };
+  toggle.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => setMode(b.dataset.v)));
+  body.querySelectorAll('.pv__nav').forEach((b) => b.addEventListener('click', () => show(i + +b.dataset.d)));
+  thumbs.forEach((b) => b.addEventListener('click', () => show(+b.dataset.k)));
+  grid.querySelectorAll('.pv__tile').forEach((b) => b.addEventListener('click', () => { setMode('one'); show(+b.dataset.k); }));
+  body.querySelectorAll('[data-case]').forEach((a) => a.addEventListener('click', (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); ctx.open('case', { p }, a); }));
+  // phones: swipe sideways to flip
+  const stage = body.querySelector('.pv__stage');
+  let sx = null, sy = 0;
+  stage.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse') { sx = e.clientX; sy = e.clientY; } });
+  stage.addEventListener('pointerup', (e) => { if (sx === null) return; const dx = e.clientX - sx, dy = e.clientY - sy; sx = null; if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.3) show(i + (dx < 0 ? 1 : -1)); });
+  stage.addEventListener('pointercancel', () => { sx = null; });
+  ctx.step = (d) => { if (mode === 'one') show(i + d); };
+  ctx.key = (e) => { if (e.key === 'g' || e.key === 'G') { setMode(mode === 'one' ? 'grid' : 'one'); return true; } return false; };
+  lazyImages(strip);
+  show(i);
+  setMode(mode);
+}
+
 function info(body, { file, p } = {}, ctx) {
   const proj = p || (file && file.p);
   const rows = file
-    ? [['Kind', file.type === 'video' ? 'Video loop' : 'Image'], ['Project', proj.name], ['Size', `${file.w} × ${file.h}`], ['Position', `${file.n} of ${proj.files.length} in the Behance presentation`]]
-    : [['Kind', 'Folder'], ['Sector', proj.sector], ['Items', String(proj.files.length)], ['Case study', proj.url]];
+    ? [['Kind', file.type === 'video' ? 'Video loop' : 'Image'], ['Project', proj.name], ['Size', `${file.w} × ${file.h}`], ['Position', proj.kind === 'posters' ? `Poster ${proj.files.indexOf(file) + 1} of ${proj.files.length}` : `${file.n} of ${proj.files.length} in the Behance presentation`]]
+    : [['Kind', proj.kind === 'posters' ? 'Poster series' : 'Folder'], ['Sector', proj.sector], ['Items', String(proj.files.length)], ['Case study', proj.url]];
   ctx.setTitle(`${file ? file.name : proj.name} info`);
-  body.innerHTML = `<div class="info"><div class="info__head">${file ? `<img src="${file.thumb}" alt="">` : glyph('folder', { p: proj })}<h2>${esc(file ? file.cap : proj.name)}</h2></div>
+  body.innerHTML = `<div class="info"><div class="info__head">${file ? `<img src="${file.thumb}" alt="">` : glyph(proj.kind === 'posters' ? 'posters' : 'folder', { p: proj })}<h2>${esc(file ? file.cap : proj.name)}</h2></div>
     <dl>${rows.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl></div>`;
 }
 
@@ -612,7 +689,7 @@ function welcome(body, _o, ctx) {
   body.innerHTML = `<div class="hello">
     <h1 class="hello__title">Hi, I’m Angel.</h1>
     <p class="hello__lede">${esc(LEDE)}</p>
-    <ul class="hello__work" role="list">${PROJECTS.map((p) => `<li><button type="button" data-open="${p.id}" style="--accent:${p.color}">${glyph('folder', { p })}<span class="hello__name">${esc(p.name)}</span><span class="hello__sector">${esc(p.sector)}</span></button></li>`).join('')}
+    <ul class="hello__work" role="list">${PROJECTS.map((p) => `<li><button type="button" data-open="${p.id}" style="--accent:${p.color}">${glyph(p.kind === 'posters' ? 'posters' : 'folder', { p })}<span class="hello__name">${esc(p.name)}</span><span class="hello__sector">${esc(p.sector)}</span></button></li>`).join('')}
       <li><button type="button" data-open="gallery" style="--accent:#7c5cff">${glyph('capsule')}<span class="hello__name">gallery.exe</span><span class="hello__sector">${DATA.gallery.items.length} more pieces, as a game</span></button></li></ul>
     <div class="os-row">
       <a class="os-btn os-btn--hot" href="mailto:${PERSON.email}">Write an email</a>
@@ -632,6 +709,7 @@ export const APPS = {
   topout: { title: 'Work / Topout', size: [880, 620], route: 'topout', build: (b, o, c) => folder(b, { name: 'Topout' }, c) },
   atlas: { title: 'Work / Atlas Pay', size: [880, 620], route: 'atlas', build: (b, o, c) => folder(b, { name: 'Atlas Pay' }, c) },
   pog: { title: 'Work / POG', size: [880, 620], route: 'pog', build: (b, o, c) => folder(b, { name: 'POG' }, c) },
+  mai: { title: 'One Face, Six Words', size: [1000, 730], route: 'one-face-six-words', build: posters, dark: true },
   viewer: { title: '', size: [960, 660], build: viewer, dark: true },
   about: { title: 'about.txt', size: [520, 540], route: 'about', build: about },
   contact: { title: 'contact.vcf', size: [460, 380], route: 'contact', build: contact },

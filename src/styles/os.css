@@ -12,8 +12,8 @@
   --os-accent-ink: #b8330f;
   --os-chrome: #111111;
   --os-chrome-ink: #ecebe6;
-  --os-sans: "Instrument Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --os-mono: "Fragment Mono", "Geist Mono", ui-monospace, monospace;
+  --os-sans: "Instrument Sans", "Noto Sans KR", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --os-mono: "Fragment Mono", "Noto Sans KR", "Geist Mono", ui-monospace, monospace;
   --os-hand: "Caveat", "Segoe Print", cursive;
   --os-ease: cubic-bezier(.16, 1, .3, 1);
   --os-shadow-1: 0 1px 2px rgba(0, 0, 0, .18), 0 12px 32px rgba(0, 0, 0, .32);
@@ -604,3 +604,74 @@ html[data-mode="phone"] .ten { grid-template-columns: repeat(3, 1fr); }
   .lnote, .cc__panel, .control, .press, .press__icon, .press__menu, .press__sheet, .jiggle-done, .lock__hint::after { animation: none !important; }
   .phone.is-jiggling .spring-app__icon { animation: none; outline: 2px dashed rgba(255, 255, 255, .5); outline-offset: 3px; }
 }
+
+/* ---------------------------------------------------------------- One Face, Six Words */
+/* Icon: two posters, one behind the other */
+.glyph--posters i { position: absolute; display: block; border-radius: 2px; }
+.glyph--posters i:first-child { left: 24px; top: 2px; width: 30px; height: 42px; background: var(--os-paper-3); transform: rotate(7deg); box-shadow: 0 1px 2px rgba(0, 0, 0, .25); }
+.glyph--posters i:last-child { left: 14px; top: 6px; width: 32px; height: 45px; background: #111 center / cover no-repeat; outline: 2px solid var(--os-paper); outline-offset: -1px; box-shadow: 0 2px 6px rgba(0, 0, 0, .35); }
+.hello__work .glyph--posters i:first-child { left: 22px; }
+
+/* View toggle, in the title bar on the desktop and in the bar of the phone sheet */
+.pv-toggle { display: flex; gap: 2px; padding: 2px; border-radius: 8px; background: rgba(236, 235, 230, .08); }
+.pv-toggle button { width: 34px; height: 24px; display: grid; place-items: center; border-radius: 6px; color: #8b877e; transition: background-color .15s, color .15s; }
+.pv-toggle button:hover { color: #ecebe6; }
+.pv-toggle button[aria-pressed="true"] { background: rgba(236, 235, 230, .18); color: #fff; }
+.win__bar .win__tools { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); }
+.sheet__bar .sheet__tools { justify-self: end; }
+
+/* Viewer: the poster, its word on the right, a filmstrip underneath */
+.pv { height: 100%; display: flex; flex-direction: column; color: #ecebe6; background: #0e0e0e; container-type: inline-size; }
+.pv__one { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 340px; grid-template-rows: minmax(0, 1fr) auto; }
+.pv__one[hidden], .pv__grid[hidden] { display: none; }
+.pv__stage { position: relative; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 24px 80px 8px; touch-action: pan-y; }
+.pv__img { display: block; height: 100%; max-height: 100%; max-width: 100%; width: auto; aspect-ratio: 1280 / 1800; object-fit: contain; border-radius: 2px; background: #1a1a19; user-select: none; -webkit-user-drag: none; }
+.pv__nav { position: absolute; top: 50%; width: 40px; height: 40px; margin-top: -20px; border-radius: 50%; background: rgba(236, 235, 230, .1); color: #ecebe6; font-size: 17px; transition: background-color .15s; }
+.pv__nav:hover { background: rgba(236, 235, 230, .2); }
+.pv__nav--prev { left: 22px; } .pv__nav--next { right: 22px; }
+.pv__side { min-height: 0; display: flex; flex-direction: column; padding: 28px 28px 24px 32px; border-left: 1px solid rgba(236, 235, 230, .1); overflow: auto; }
+.pv__count, .pv__word, .pv__hint, .pv__status { font: 400 12px/1.5 var(--os-mono); letter-spacing: .04em; color: #8b877e; }
+.pv__ko { margin-top: 18px; font: 500 64px/1.05 "Noto Sans KR", var(--os-sans); color: #fff; letter-spacing: -.01em; }
+.pv__en { margin-top: 10px; font-size: 26px; line-height: 1.2; color: #a9a59c; }
+.pv__note { margin-top: 22px; max-width: 290px; font-size: 15px; line-height: 1.5; color: #cfcbc2; }
+.pv__word { margin-top: 20px; }
+.pv__foot { margin-top: auto; padding-top: 24px; display: flex; flex-direction: column; align-items: flex-start; gap: 16px; }
+.pv__hint { font-size: 11px; color: #6f6b63; }
+.pv__strip { grid-column: 1 / -1; display: flex; justify-content: safe center; gap: 8px; margin: 0; padding: 14px 16px 18px; overflow-x: auto; scrollbar-width: none; }
+.pv__strip::-webkit-scrollbar { display: none; }
+.pv__thumb { display: block; flex: none; width: 40px; border-radius: 2px; overflow: hidden; opacity: .5; transition: opacity .15s, box-shadow .15s; }
+.pv__thumb:hover { opacity: .85; }
+.pv__thumb[aria-current="true"] { opacity: 1; box-shadow: 0 0 0 2px var(--os-accent); }
+.pv__thumb img, .pv__tile img { display: block; width: 100%; height: auto; aspect-ratio: 1280 / 1800; object-fit: cover; background: #1a1a19; }
+
+/* Grid: every poster at once */
+.pv__grid { flex: 1; min-height: 0; overflow-y: auto; }
+.pv__head { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; padding: 26px 28px 6px; }
+.pv__head h2 { font-size: 30px; font-weight: 500; line-height: 1.15; color: #fff; }
+.pv__head p { margin-top: 8px; max-width: 540px; font-size: 14px; line-height: 1.45; color: #a9a59c; }
+.pv__head .os-btn { flex: none; }
+.pv__tiles { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 18px 12px; margin: 0; padding: 22px 28px 8px; }
+.pv__tile { display: block; width: 100%; text-align: left; }
+.pv__tile img { border-radius: 2px; transition: transform .2s var(--os-ease), box-shadow .15s; }
+.pv__tile:hover img { transform: translateY(-2px); box-shadow: 0 0 0 2px var(--os-accent); }
+.pv__tile span { display: block; margin-top: 8px; font-size: 11px; color: #a9a59c; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pv__status { padding: 10px 28px 22px; }
+
+/* Narrow windows and phones: the poster on top, the word under it */
+@container (max-width: 720px) {
+  .pv__one { grid-template-columns: 1fr; grid-template-rows: auto auto auto; overflow-y: auto; }
+  .pv__stage { height: min(62vh, 560px); padding: 14px 56px 6px; }
+  .pv__nav { width: 36px; height: 36px; margin-top: -18px; }
+  .pv__nav--prev { left: 10px; } .pv__nav--next { right: 10px; }
+  .pv__side { border-left: 0; padding: 18px 20px 8px; overflow: visible; }
+  .pv__ko { margin-top: 10px; font-size: 44px; }
+  .pv__en { font-size: 20px; }
+  .pv__note { margin-top: 14px; }
+  .pv__foot { padding-top: 18px; }
+  .pv__strip { grid-row: 2; justify-content: flex-start; padding: 8px 16px 6px; }
+  .pv__head { flex-direction: column; gap: 14px; padding: 20px 20px 4px; }
+  .pv__head h2 { font-size: 26px; }
+  .pv__tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 16px 20px 8px; gap: 14px 10px; }
+  .pv__status { padding: 8px 20px 20px; }
+}
+.pv .os-btn--hot:hover { background: #fff; color: #141414; }

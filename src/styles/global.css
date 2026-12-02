@@ -13,6 +13,23 @@
   font-style: normal;
   font-display: swap;
 }
+/* Noto Sans KR for the Hangul on One Face, Six Words: only the syllables the site uses (a few KB), picked up through unicode-range */
+@font-face {
+  font-family: 'Noto Sans KR';
+  src: url('/fonts/noto-sans-kr-400-subset.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+AC00-D7A3;
+}
+@font-face {
+  font-family: 'Noto Sans KR';
+  src: url('/fonts/noto-sans-kr-500-subset.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+AC00-D7A3;
+}
 
 :root {
   /* Colour tokens from the Figma file (Proof sheet) */
@@ -25,8 +42,8 @@
   --rule: rgba(255, 255, 255, 0.14);
   --accent: #ff4f1f; /* Accent / Redline */
 
-  --sans: 'Instrument Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif;
-  --mono: 'Fragment Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --sans: 'Instrument Sans', 'Noto Sans KR', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif;
+  --mono: 'Fragment Mono', 'Noto Sans KR', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
   /* Layout */
   --pad: 64px;
