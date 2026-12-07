@@ -18,7 +18,7 @@ interface Props {
   /** which nav link is the current page */
   current?: string;
 }
-const { title, description, center, home = false, ogImage = '/og.jpg', extraFonts = false, bare = false, immersive = false, current } = Astro.props;
+const { title, description, center, home = false, ogImage = '/og-v2.jpg', extraFonts = false, bare = false, immersive = false, current } = Astro.props;
 // Clean URLs: /work/pog, not /work/pog.html (Netlify serves both)
 const cleanPath = Astro.url.pathname.replace(/(index)?\.html$/, '').replace(/(.)\/$/, '$1') || '/';
 const canonical = new URL(cleanPath, site.url).href;
