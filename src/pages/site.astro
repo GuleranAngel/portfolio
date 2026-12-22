@@ -18,7 +18,7 @@ const services = [
   ['Revisions', 'As many rounds as it takes.<br /> You pay for time, not rounds.'],
 ];
 // a strip from the gallery wall, linking to /gallery
-const PICKS = ['718', '105', '111', '352', '702', '146', '719', '804', '350', '713'];
+const PICKS = ['718', '350', '723', '352', '702', '111', '719', '310', '241', '713'];
 const strip = PICKS.map((id) => stills.find((s) => s.id === id)).filter(Boolean)
   .map((s) => ({ src: versioned(`/os/gallery/${s.key}-t.webp`), w: s.w, h: s.h }));
 ---
@@ -28,15 +28,19 @@ const strip = PICKS.map((id) => stills.find((s) => s.id === id)).filter(Boolean)
   center="Brand identity designer · Romania"
   home
 >
-  <section class="hero" aria-labelledby="hero-title">
+  <section class="hero" aria-labelledby="hero-title" data-hero>
     <div class="hero-media media">
-      <LoopVideo name="atlas-card-push" label="Atlas Pay card, 3D loop" eager />
+      <div class="hero-field" data-hero-field aria-hidden="true"></div>
+      <button class="vid-toggle" type="button" aria-label="Pause background" data-hero-toggle hidden>
+        <svg class="i-pause" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="1" width="3" height="10" fill="currentColor"/><rect x="7" y="1" width="3" height="10" fill="currentColor"/></svg>
+        <svg class="i-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 1L11 6L2.5 11Z" fill="currentColor"/></svg>
+      </button>
     </div>
     <div class="fade-top" aria-hidden="true"></div>
     <div class="fade-bottom" aria-hidden="true"></div>
     <div class="hero-content wrap">
-      <h1 id="hero-title" class="hero-title">I design identities<br /> that work flat,<br class="m-br" /> in 3D<br class="d-br" /> and in motion.</h1>
-      <p class="hero-intro c-grey-2">I work directly with founders, and with studios as an embedded designer. From the first sketch of a mark to the system,<br class="d-br" /> 3D and motion around it.</p>
+      <h1 id="hero-title" class="hero-title" data-calm>I design identities<br /> that work flat,<br class="m-br" /> in 3D<br class="d-br" /> and in motion.</h1>
+      <p class="hero-intro c-grey-2" data-calm>I work directly with founders, and with studios as an embedded designer. From the first sketch of a mark to the system,<br class="d-br" /> 3D and motion around it.</p>
     </div>
   </section>
 
@@ -172,30 +176,35 @@ const strip = PICKS.map((id) => stills.find((s) => s.id === id)).filter(Boolean)
   </section>
 
   <Contact />
+  <script>
+    import '../scripts/hero.ts';
+  </script>
 </Base>
 
 <style>
   /* Hero */
-  .hero { position: relative; height: 829px; overflow: hidden; background: var(--black); }
+  /* fills the first screen, up to the 829px of the design, so the headline is never below the fold on a small laptop */
+  .hero { position: relative; height: clamp(520px, calc(100svh - 71px), 829px); overflow: hidden; background: var(--black); }
+  @supports not (height: 1svh) { .hero { height: 720px !important; } }
   .hero-media { position: absolute; inset: 0; background: var(--black); }
-  .hero-media :global(video) { opacity: 0.32; }
-  /* Video control: top-right, just under the header, lined up with the content edge. Never near the headline. */
+  .hero-field, .hero-field :global(canvas) { position: absolute; inset: 0; }
+  .vid-toggle[hidden] { display: none; }
+  /* Pause control: top-right, just under the header, lined up with the content edge. Never near the headline. */
   .hero-media :global(.vid-toggle) { z-index: 5; top: 20px; bottom: auto; right: max(var(--pad), calc((100% - var(--maxw)) / 2 + var(--pad))); }
   .fade-top { position: absolute; inset: 0 0 auto; height: 160px; background: linear-gradient(rgba(0,0,0,0.55), rgba(0,0,0,0)); pointer-events: none; }
   .fade-bottom { position: absolute; inset: auto 0 0; height: 64%; background: linear-gradient(rgba(0,0,0,0), rgba(0,0,0,0.8)); pointer-events: none; }
   .hero-content { position: relative; height: 100%; display: flex; align-items: flex-end; justify-content: space-between; gap: 40px; padding-bottom: 88px; pointer-events: none; }
-  .hero-title { font-weight: 500; font-size: 112px; line-height: 0.92; letter-spacing: -4.48px; color: var(--white); }
+  .hero-title { font-weight: 500; font-size: min(112px, calc((100vw - 508px) / 8.25)); line-height: 0.92; letter-spacing: -0.04em; color: var(--white); white-space: nowrap; } /* always three lines next to the intro, with room for a Windows scrollbar */
   .hero-intro { width: 320px; flex: none; text-align: right; margin-bottom: 6px; }
   @media (max-width: 1199px) {
-    .hero { height: 720px; }
+    .hero { height: clamp(520px, calc(100svh - 71px), 720px); }
     .hero-content { flex-direction: column; align-items: flex-start; justify-content: flex-end; gap: 28px; padding-bottom: 64px; }
     .hero-title { font-size: clamp(56px, 8.4vw, 96px); letter-spacing: -0.04em; }
     .hero-intro { width: auto; max-width: 420px; text-align: left; margin: 0; }
     .hero-intro br { display: none; }
   }
   @media (max-width: 767px) {
-    .hero { height: 640px; }
-    .hero-media :global(video) { object-position: 46% 50%; }
+    .hero { height: clamp(520px, calc(100svh - 62px), 640px); }
     .hero-media :global(.vid-toggle) { top: 16px; }
     .fade-top { height: 130px; }
     .fade-bottom { height: 69%; background: linear-gradient(rgba(0,0,0,0), rgba(0,0,0,0.85)); }

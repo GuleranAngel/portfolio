@@ -14,8 +14,15 @@ import { WORDS } from '../../data/one-face-six-words';
 
 const full = '(min-width: 1440px) 1312px, (min-width: 1200px) calc(100vw - 128px), (min-width: 768px) calc(100vw - 80px), calc(100vw - 40px)';
 const half = '(min-width: 1440px) 640px, (min-width: 768px) 46vw, calc(100vw - 40px)';
-// Every poster is 3578 × 5031 in Figma, shown two to a row
+const third = '(min-width: 1440px) 416px, (min-width: 768px) 31vw, calc(100vw - 40px)';
+// Every poster is 3578 × 5031 in Figma, shown two to a row; an odd one out joins the last row, which then holds three
 const POSTER = 'aspect-ratio:640/900';
+const rowsOf = <T,>(list: T[]) => {
+  const rows: { p: T; k: number }[][] = [];
+  list.forEach((p, k) => { if (k % 2 === 0) rows.push([]); rows[rows.length - 1].push({ p, k }); });
+  if (rows.length > 1 && rows[rows.length - 1].length === 1) rows[rows.length - 2].push(...rows.pop()!);
+  return rows;
+};
 ---
 <Base
   title="One Face, Six Words case study | Angel Guleran"
@@ -66,12 +73,12 @@ const POSTER = 'aspect-ratio:640/900';
         body={w.body}
         rows={[['Word', `<span lang="ko">${w.ko}</span>, ${w.en.toLowerCase()}`], ['Rule', w.rule]]}
       />
-      {Array.from({ length: Math.ceil(w.posters.length / 2) }, (_, r) => (
-        <div class="fig-row">
-          {w.posters.slice(r * 2, r * 2 + 2).map((p, i) => (
+      {rowsOf(w.posters).map((row) => (
+        <div class:list={['fig-row', row.length === 3 && 'fig-row--3']}>
+          {row.map(({ p, k }) => (
             <figure class="fig">
-              <div class="media" style={`${POSTER}; background:${p.bg}`}><Picture name={p.img} alt={p.alt} sizes={half} /></div>
-              <Caption left={`Fig. ${wi + 1}.${r * 2 + i + 1} / ${p.title}`} right={p.kind} />
+              <div class="media" style={`${POSTER}; background:${p.bg}`}><Picture name={p.img} alt={p.alt} sizes={row.length === 3 ? third : half} /></div>
+              <Caption left={`Fig. ${wi + 1}.${k + 1} / ${p.title}`} right={p.kind} />
             </figure>
           ))}
         </div>

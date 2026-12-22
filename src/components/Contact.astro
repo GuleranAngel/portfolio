@@ -7,6 +7,10 @@ import { site } from '../data/site';
     <Divider tag="Contact" id="contact-title" />
     <div class="contact-body">
       <a class="email" href={site.mailto}>guleranangel<span class="c-accent">@</span>gmail.com</a>
+      <div class="actions">
+        <a class="btn btn-primary" href={site.mailto}><span>Write an email</span><span class="arrow" aria-hidden="true">→</span></a>
+        <button class="btn btn-secondary" type="button" data-copy-email={site.email}><span aria-live="polite">Copy email</span></button>
+      </div>
     </div>
     <ul class="tiles label">
       <li class="tile tile-plain">Based in Romania</li>
@@ -26,7 +30,8 @@ import { site } from '../data/site';
   }
   .email:hover { color: #fff; }
   .email:hover .c-accent { color: #ff7a52; }
-  .tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; padding-top: 96px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; padding-top: 36px; }
+  .tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; padding-top: 72px; }
   .tiles li { display: flex; min-width: 0; }
   .tile { display: block; width: 100%; padding: 22px 24px; background: var(--surface-raised); color: var(--grey-2); white-space: nowrap; transition: background-color 0.2s ease, color 0.2s ease; }
   a.tile:hover { background: #262626; color: var(--white); }
@@ -35,7 +40,8 @@ import { site } from '../data/site';
   .tile-plain { display: block; background: none; padding: 22px 24px 22px 0; color: var(--grey-2); }
   @media (max-width: 767px) {
     .contact { padding: 64px 0 120px; }
-    .contact-body { padding-top: 76px; }
+    .contact-body { padding-top: 64px; }
+    .actions { padding-top: 28px; }
     .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); padding-top: 48px; }
     .tiles li:nth-child(1) { order: 3; }
     .tiles li:nth-child(4) { order: 4; }

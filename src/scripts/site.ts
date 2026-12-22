@@ -16,6 +16,18 @@ if (btn && menu) {
   matchMedia('(min-width: 768px)').addEventListener('change', (e) => e.matches && set(false));
 }
 
+// Copy email, for people whose mail lives in the browser
+document.querySelectorAll<HTMLButtonElement>('[data-copy-email]').forEach((b) => {
+  const text = b.querySelector('span')!, idle = text.textContent;
+  let back = 0;
+  b.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(b.dataset.copyEmail!); text.textContent = 'Copied'; }
+    catch { text.textContent = b.dataset.copyEmail!; } // no clipboard here: show the address, ready to select
+    clearTimeout(back);
+    back = window.setTimeout(() => { text.textContent = idle; }, 2400);
+  });
+});
+
 // Looping videos: load and play only while on screen, pause off screen.
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;

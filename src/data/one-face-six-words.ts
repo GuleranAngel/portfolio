@@ -46,6 +46,7 @@ export const WORDS: Word[] = [
       P('mai-grid-bands', 'Grid, bands', 'A white grid of wide bands, each holding a crop of Mai: her eyes, her lips, her shoulder', 'Every square holds a small part of her day.'),
       P('mai-grid-letter', 'Grid, letter window', 'The Hangul letter 칸, a square, used as a window onto a photo of Mai', 'The word 칸, one square, used as a window.'),
       P('mai-grid-moved', 'Grid, moved', 'A loose white grid with small photos of Mai moved out of line', 'Everything has a place. She keeps moving it.'),
+      P('mai-grid-3', 'Grid, open squares', 'A pale grid with a few squares opened onto photos of Mai, the rest left empty', 'A few squares open, the rest stay empty.'),
     ],
   },
   {
@@ -70,9 +71,5 @@ export const WORDS: Word[] = [
   },
 ];
 
-// The viewer in Angel OS also shows the poster that only appears on the wall
-const EXTRA: Record<string, Poster> = {
-  '04': P('mai-grid-3', 'Grid, open squares', 'A pale grid with a few squares opened onto photos of Mai, the rest left empty', 'A few squares open, the rest stay empty.'),
-};
-export const POSTERS = WORDS.flatMap((w) => [...w.posters, ...(EXTRA[w.n] ? [EXTRA[w.n]] : [])].map((p) => ({ ...p, n: w.n, ko: w.ko, en: w.en.toLowerCase() })))
+export const POSTERS = WORDS.flatMap((w) => w.posters.map((p) => ({ ...p, n: w.n, ko: w.ko, en: w.en.toLowerCase() })))
   .map((p, i) => ({ ...p, file: `${String(i + 1).padStart(2, '0')}-${p.img.replace('mai-', '')}.png` }));
