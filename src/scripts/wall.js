@@ -6,7 +6,7 @@ const $ = (s, r = document) => r.querySelector(s);
 const data = JSON.parse($('#wall-data').textContent);
 const view = $('[data-view]');
 const lb = $('[data-lb]');
-const wall = createWall({ view, plane: $('[data-plane]'), items: data, onOpen: (i) => open(i), blocked: () => !lb.hidden });
+const wall = createWall({ view, plane: $('[data-plane]'), items: data, opening: view.dataset.opening.split(','), onOpen: (i) => open(i), blocked: () => !lb.hidden });
 
 // ---------- the lightbox ----------
 const stage = $('[data-lb-stage]');

@@ -309,15 +309,10 @@ function lock() {
   $('#lock-date').textContent = fmtDate.format(new Date());
   lockEl.querySelector('.lock__notes').innerHTML = `
     <div class="lnote" data-note><span class="lnote__app">Angel</span><p><b>Hi, I’m Angel.</b> Brand identity designer. Swipe up to look around my work.</p><button type="button" class="lnote__x" aria-label="Dismiss">×</button></div>
-    <div class="lnote" data-note><span class="lnote__app">Topout</span><p><b>New case study.</b> A bouldering gym brand built from one lit hold.</p><button type="button" class="lnote__open" data-open="topout">Open</button><button type="button" class="lnote__x" aria-label="Dismiss">×</button></div>
+    <div class="lnote" data-note><span class="lnote__app">One Face, Six Words</span><p><b>New case study.</b> A poster series: the face stays, the word changes.</p><button type="button" class="lnote__open" data-open="mai">Open</button><button type="button" class="lnote__x" aria-label="Dismiss">×</button></div>
     <div class="lnote lnote--site" data-note><span class="lnote__app">Angel OS</span><p>Prefer a normal website?</p><a class="lnote__open" href="/site" data-switch>Switch</a><button type="button" class="lnote__x" aria-label="Dismiss">×</button></div>`;
   lockEl.querySelectorAll('[data-note]').forEach((n) => {
     n.querySelector('.lnote__x').addEventListener('click', () => dismiss(n));
-    // swipe a notification sideways to clear it
-    let sx = null;
-    n.addEventListener('pointerdown', (e) => { if (e.target.closest('button, a')) return; sx = e.clientX; n.setPointerCapture(e.pointerId); });
-    n.addEventListener('pointermove', (e) => { if (sx !== null) n.style.transform = `translateX(${e.clientX - sx}px)`; });
-    n.addEventListener('pointerup', (e) => { if (sx === null) return; const dx = e.clientX - sx; sx = null; if (Math.abs(dx) > 90) dismiss(n, dx); else n.style.transform = ''; });
   });
   lockEl.querySelectorAll('[data-open]').forEach((b) => b.addEventListener('click', () => { unlock(); setTimeout(() => openSheet(b.dataset.open), RM ? 0 : 380); }));
 }
@@ -332,12 +327,41 @@ function unlock() {
   phone.classList.remove('is-locked');
   setTimeout(() => { lockEl.hidden = true; lockEl.style.transform = ''; }, RM ? 0 : 420);
 }
-// swipe up anywhere on the lock screen (or tap the hint) to unlock
+// One gesture for the whole lock screen, wherever the thumb lands: on the clock, on a notification, on one of its
+// buttons or on the hint. Up unlocks (a drag or a quick flick); sideways on a notification clears it; a tap stays a tap.
 (() => {
-  let sy = null;
-  lockEl.addEventListener('pointerdown', (e) => { if (e.target.closest('[data-note], button, a')) return; sy = e.clientY; lockEl.setPointerCapture(e.pointerId); });
-  lockEl.addEventListener('pointermove', (e) => { if (sy !== null) lockEl.style.transform = `translateY(${Math.min(0, e.clientY - sy)}px)`; });
-  lockEl.addEventListener('pointerup', (e) => { if (sy === null) return; const dy = sy - e.clientY; sy = null; if (dy > 80) unlock(); else lockEl.style.transform = ''; });
+  let g = null, swiped = false;
+  lockEl.addEventListener('pointerdown', (e) => {
+    swiped = false;
+    if (g || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    g = { id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp, note: e.target.closest('[data-note]'), axis: null };
+  });
+  lockEl.addEventListener('pointermove', (e) => {
+    if (!g || e.pointerId !== g.id) return;
+    const dx = e.clientX - g.x, dy = e.clientY - g.y;
+    if (!g.axis) {
+      if (Math.hypot(dx, dy) < 8) return;
+      g.axis = g.note && Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+      swiped = true;
+      lockEl.classList.add('is-held');
+      try { lockEl.setPointerCapture(g.id); } catch (err) { /* already released */ }
+    }
+    if (g.axis === 'x') g.note.style.transform = `translateX(${dx}px)`;
+    else lockEl.style.transform = `translateY(${Math.min(0, dy)}px)`;
+  });
+  const end = (e) => {
+    if (!g || e.pointerId !== g.id) return;
+    const { axis, note, x, y, t } = g, dx = e.clientX - x, dy = y - e.clientY;
+    g = null;
+    lockEl.classList.remove('is-held');
+    if (axis === 'x') { if (e.type === 'pointerup' && Math.abs(dx) > 90) dismiss(note, dx); else note.style.transform = ''; }
+    if (axis === 'y') { if (e.type === 'pointerup' && (dy > 60 || (dy > 24 && dy / (e.timeStamp - t) > 0.25))) unlock(); else lockEl.style.transform = ''; }
+  };
+  lockEl.addEventListener('pointerup', end);
+  lockEl.addEventListener('pointercancel', end);
+  // a swipe that began on a button or a link is not a press
+  lockEl.addEventListener('click', (e) => { if (swiped) { swiped = false; e.preventDefault(); e.stopPropagation(); } }, true);
+  lockEl.addEventListener('dragstart', (e) => e.preventDefault());
   $('#lock-hint').addEventListener('click', unlock);
   lockEl.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { if (e.target === $('#lock-hint')) { e.preventDefault(); unlock(); } } });
 })();

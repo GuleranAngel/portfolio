@@ -29,14 +29,17 @@ function mix(items, seed) {
 /**
  * view: the element you drag (fills its box), plane: an empty child that holds the tiles.
  * onOpen(index, tileEl): a piece was clicked or Enter was pressed on the wall.
+ * opening: ids of the pieces that fill the first screen, in order; the rest follow, mixed.
  * blocked(): true while something covers the wall (a lightbox): no hover, no autoplay, no keys.
  */
-export function createWall({ view, plane, items, onOpen, blocked = () => false, intro = true, seed = 20261016 }) {
+export function createWall({ view, plane, items, onOpen, blocked = () => false, intro = true, seed = 20261016, opening = [] }) {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const fine = matchMedia('(hover: hover) and (pointer: fine)');
   // muted loops play by themselves, except with reduced motion or data saver (then a hover plays them)
   const AUTO = !reduce && !(navigator.connection && navigator.connection.saveData);
-  const ORDER = mix(items, seed);
+  const mixed = mix(items, seed);
+  const first = opening.map((id) => items.findIndex((it) => it.id === id)).filter((i) => i >= 0);
+  const ORDER = [...first, ...mixed.filter((i) => !first.includes(i))];
   let visible = true, dead = false;
 
   // ---------- layout ----------
@@ -65,8 +68,9 @@ export function createWall({ view, plane, items, onOpen, blocked = () => false, 
       const base = c.items.slice();
       while (c.H < vh * 1.4 + 600) for (const t of base) { c.items.push({ i: t.i, y: c.H, h: t.h, n: c.items.length }); c.H += t.h + gap; }
     }
-    // stagger the columns so the tops don't line up
-    cols.forEach((c, k) => { c.off = Math.round(((k * 0.618034 + 0.21) % 1) * c.H); });
+    // stagger the columns so the tops don't line up. The wall opens on the top of every column, where the opening
+    // pieces are, so each one only starts a little above the edge
+    cols.forEach((c, k) => { c.off = -Math.round(((k * 0.618034 + 0.21) % 1) * colW * 0.6); });
     const big = colW * Math.min(devicePixelRatio || 1, 2) > 600;
     // narrow tiles: the label on hover keeps just the title
     plane.classList.toggle('is-narrow', colW < 280);

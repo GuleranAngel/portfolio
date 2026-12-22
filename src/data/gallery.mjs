@@ -67,6 +67,10 @@ const kindOf = (cat, title, video, id) => {
   return 'Logo';
 };
 
+// What fills the first screen of the wall, in order: merch, type, film, 3D and logos side by side,
+// with two or three payment pieces instead of a screen full of them. Every other piece follows, mixed.
+export const OPENING = ['719', '350', '723', 'X3', '706', '328', '713', '362', '245', '241', '721', '242', '352', '310', '111', '355', '711', '702', 'X2', '504', '718', '234', '803', 'X1', '708', '320', '354', '142'];
+
 export function buildGallery(stills, versioned) {
   const caseOf = Object.fromEntries(CASES.flatMap((c) => c.items.map((id) => [id, c.id])));
   const items = stills.map((s) => {
@@ -86,5 +90,5 @@ export function buildGallery(stills, versioned) {
   const order = (a, b) => CATS.indexOf(a.cat) - CATS.indexOf(b.cat) || a.id.localeCompare(b.id, 'en', { numeric: true });
   // the capsule machine: a Blender render (still) and one clip of a turn (knob, capsule rolls out)
   const machine = { still: versioned('/os/gallery/machine/still.webp'), pull: versioned('/os/gallery/machine/pull.mp4'), pullWebm: versioned('/os/gallery/machine/pull.webm') };
-  return { items: items.sort(order), cases: CASES, cats: CATS, rarity: RARITY, machine };
+  return { items: items.sort(order), opening: OPENING, cases: CASES, cats: CATS, rarity: RARITY, machine };
 }

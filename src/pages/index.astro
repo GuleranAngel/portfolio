@@ -37,6 +37,15 @@ const PROJECTS = [
     desc: 'An identity for a streamer and content creator, built around a character with a whole range of reactions, so the brand can react as fast as chat does.' }
 ].map((p) => ({ ...p, files: filesOf(p.id) }));
 
+// The pictures in the Welcome window: small files the site already has (about 60 KB for all four)
+const cover = (name: string) => ({ src: `/img/${name}-400.webp?v=${(images as Record<string, { v: string }>)[name].v}`, srcset: [400, 640].map((w) => `/img/${name}-${w}.webp?v=${(images as Record<string, { v: string }>)[name].v} ${w}w`).join(', ') });
+const COVERS: Record<string, { src: string; srcset?: string }> = {
+  topout: { src: versioned('/os/work/topout/01-cover-t.webp') },
+  atlas: { src: versioned('/os/work/atlas/01-cover-t.webp') },
+  pog: cover('home-pog-social'),
+  mai: cover('home-mai-wall')
+};
+
 // One Face, Six Words opens in its own poster viewer: every poster with its Korean word, from the site's image set
 type Img = { width: number; height: number; widths: number[]; v: string };
 const IMGS = images as Record<string, Img>;
@@ -59,7 +68,7 @@ PROJECTS.push({
 const data = {
   person: { name: site.name, role: site.role, base: 'Based in Romania', email: site.email, behance: site.behance, linkedin: site.linkedin },
   normal: '/site',
-  projects: PROJECTS,
+  projects: PROJECTS.map((p) => ({ ...p, cover: COVERS[p.id] })),
   gallery: buildGallery(stills, versioned),
   walls: {
     'Dot field': { live: true },

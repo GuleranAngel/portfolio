@@ -1,4 +1,5 @@
 // gallery.exe: the rest of the work (3D, motion, branding, logos), two ways in.
+// It opens on the wall; the capsule machine is one button away.
 // The capsule machine (a Blender render: a still, and one clip of the knob turning and a capsule dropping out)
 // hands them out one turn at a time and keeps an album of what you found.
 // The wall is the same one as /gallery on the website: every piece at once, dragged around, and each opens big.
@@ -25,27 +26,25 @@ const media = (it, cls = '') => it.video
 const rar = (it) => gal().rarity[it.cat];
 const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
-// ---------------------------------------------------------------- the app: two tabs
+// ---------------------------------------------------------------- the app: the wall, and a button for the machine
 export function gallery(body, opts = {}, ctx) {
-  let tab = opts.tab || store.get('gtab') || 'machine';
-  if (tab === 'board') tab = 'wall'; // the case board became the wall
   body.innerHTML = `<div class="gx">
-    <div class="gx__bar"><div class="gx__tabs" role="tablist" aria-label="gallery.exe">
-      <button type="button" role="tab" data-tab="machine">Capsule machine</button>
-      <button type="button" role="tab" data-tab="wall">The wall</button></div>
-      <span class="gx__count" aria-live="polite"></span></div>
+    <div class="gx__bar"><span class="gx__count" aria-live="polite"></span>
+      <button type="button" class="os-btn gx__switch" data-switch-view></button></div>
     <div class="gx__pane"></div></div>`;
-  const pane = body.querySelector('.gx__pane'), count = body.querySelector('.gx__count');
-  let cleanup = null;
+  const pane = body.querySelector('.gx__pane'), count = body.querySelector('.gx__count'), sw = body.querySelector('[data-switch-view]');
+  let cleanup = null, view = null;
   const show = (t) => {
-    tab = t; store.set('gtab', t);
-    body.querySelectorAll('[data-tab]').forEach((b) => { const on = b.dataset.tab === t; b.classList.toggle('is-on', on); b.setAttribute('aria-selected', String(on)); });
+    view = t;
+    // the button always offers the other view
+    sw.classList.toggle('os-btn--hot', t === 'wall');
+    sw.innerHTML = t === 'wall' ? '<span class="dock-capsule" aria-hidden="true"><i></i><i></i></span>Play the capsule machine' : '<span aria-hidden="true">&larr;</span>Back to the wall';
     if (cleanup) cleanup();
     pane.innerHTML = '';
     cleanup = t === 'wall' ? wall(pane, ctx, count) : machine(pane, ctx, count);
   };
-  body.querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => show(b.dataset.tab)));
-  show(tab);
+  sw.addEventListener('click', () => show(view === 'wall' ? 'machine' : 'wall'));
+  show(opts.tab === 'machine' ? 'machine' : 'wall');
 }
 
 // ---------------------------------------------------------------- capsule machine
@@ -209,6 +208,7 @@ function wall(pane, ctx, count) {
     view: pane.querySelector('.wall__view'),
     plane: pane.querySelector('.wall__plane'),
     items,
+    opening: g.opening,
     onOpen: (i, el) => openIn(ctx, g.items, g.items[i], el)
   });
   return () => w.destroy();

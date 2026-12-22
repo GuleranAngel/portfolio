@@ -4,10 +4,18 @@
 //
 // It runs on the graphics card (WebGL), so the page stays free for dragging windows and icons.
 // Browsers without WebGL get the same picture drawn with a 2D canvas, at a lower frame rate.
+//
+// Used as the Angel OS wallpaper and behind the headline on /site. Options:
+//   gap    px between dots
+//   bg     background colour, [r, g, b]
+//   start  where the drift begins (random by default), so a still frame can be a chosen one
+//   calm   up to two boxes, [x0, y0, x1, y1] in px, where nothing lights up: text sits there. The array can be
+//          changed in place, then call redraw()
 
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // one look, shared by both renderers
+const CALM = { drop: 0.95, fade: 170 }; // how far the noise drops inside a calm box, and how softly it comes back outside
 const LOOK = {
   bg: [0x11, 0x11, 0x0f],
   scale: 0.07, // noise step per dot
@@ -26,8 +34,8 @@ export function dotField(host, opts = {}) {
 }
 
 // shared clock, pointer and lifecycle for both renderers
-function driver(host, cv, draw, { fps = 30 } = {}) {
-  let raf = 0, last = 0, t = Math.random() * 10, burst = 0, paused = false;
+function driver(host, cv, draw, { fps = 30, start = Math.random() * 10 } = {}) {
+  let raf = 0, last = 0, t = start, burst = 0, paused = false;
   const mouse = { x: -999, y: -999, a: 0 };
   const state = () => ({ t, burst, mouse });
   const loop = (now) => {
@@ -104,7 +112,8 @@ const HEAD = '#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\n
 const v3 = (rgb) => `vec3(${rgb.map((c) => (c / 255).toFixed(4)).join(',')})`;
 
 const CELLS = HEAD + NOISE + `
-uniform vec2 uCells; uniform float uGap, uT, uBurst; uniform vec3 uMouse;
+uniform vec2 uCells; uniform float uGap, uT, uBurst; uniform vec3 uMouse; uniform vec4 uCalm[2];
+float calm(vec2 p, vec4 r){ return r.z <= r.x ? 0.0 : 1.0 - smoothstep(0.0, ${CALM.fade.toFixed(1)}, length(max(max(r.xy - p, p - r.zw), 0.0))); }
 void main(){
   vec2 c = floor(gl_FragCoord.xy);
   vec2 ij = vec2(c.x, uCells.y - 1.0 - c.y);
@@ -115,6 +124,8 @@ void main(){
   float d = distance(p, uMouse.xy);
   if (d < ${LOOK.mouseR.toFixed(1)}) v += (1.0 - d / ${LOOK.mouseR.toFixed(1)}) * 0.42 * uMouse.z;
   v += uBurst * (0.5 + 0.5 * sin((p.x + p.y) * 0.015 - z * 60.0)) * 0.6;
+  float v0 = v;
+  v -= max(calm(p, uCalm[0]), calm(p, uCalm[1])) * ${CALM.drop.toFixed(2)};
   vec3 col = vec3(0.0); float r = 0.0;
   if (v >= ${LOOK.hot.toFixed(3)}) {
     if (v < ${(LOOK.hot + 0.03).toFixed(3)}) { col = ${v3(hex(LOOK.edge[0]))}; r = ${LOOK.edge[1]} * uGap; }
@@ -124,24 +135,24 @@ void main(){
     float k = min(5.0, floor((v - ${LOOK.halo.toFixed(3)}) / ${(LOOK.hot - LOOK.halo).toFixed(3)} * 6.0)), f = k / 5.0;
     float g = (50.0 + floor(f * 52.0 + 0.5)) / 255.0;
     col = vec3(g, g, g - 4.0 / 255.0); r = 0.7 + f * 1.1;
-  } else if (v > -0.22 && cnoise(vec3(n * 0.35 + vec2(7.0, 0.0), z * 0.15)) * K > -0.05) {
+  } else if (v0 > -0.22 && cnoise(vec3(n * 0.35 + vec2(7.0, 0.0), z * 0.15)) * K > -0.05) {
     col = ${v3(hex(LOOK.faint[0]))}; r = ${LOOK.faint[1].toFixed(2)};
   }
   gl_FragColor = vec4(col, r / (uGap * 0.5));
 }`;
 
 const SCREEN = HEAD + `
-uniform sampler2D uTex; uniform vec2 uCells, uRes; uniform float uGapPx;
+uniform sampler2D uTex; uniform vec2 uCells, uRes; uniform float uGapPx; uniform vec3 uBg;
 void main(){
   vec2 px = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y);
   vec2 cell = floor(px / uGapPx);
   vec4 c = texture2D(uTex, (vec2(cell.x, uCells.y - 1.0 - cell.y) + 0.5) / uCells);
   float r = c.a * uGapPx * 0.5;
   float a = r > 0.0 ? clamp(r - length(px - (cell + 0.5) * uGapPx) + 0.5, 0.0, 1.0) : 0.0;
-  gl_FragColor = vec4(mix(${v3(LOOK.bg)}, c.rgb, a), 1.0);
+  gl_FragColor = vec4(mix(uBg, c.rgb, a), 1.0);
 }`;
 
-function glField(host, { gap = 10, fps = 30 } = {}) {
+function glField(host, { gap = 10, fps = 30, bg = LOOK.bg, start, calm = [] } = {}) {
   const cv = makeCanvas(host);
   const gl = cv.getContext('webgl', { alpha: false, antialias: false, depth: false, stencil: false, premultipliedAlpha: false, powerPreference: 'low-power' });
   if (!gl) { cv.remove(); return null; }
@@ -158,8 +169,8 @@ function glField(host, { gap = 10, fps = 30 } = {}) {
   };
   function init() {
     try {
-      progCells = program(CELLS, ['uCells', 'uGap', 'uT', 'uBurst', 'uMouse']);
-      progScreen = program(SCREEN, ['uTex', 'uCells', 'uRes', 'uGapPx']);
+      progCells = program(CELLS, ['uCells', 'uGap', 'uT', 'uBurst', 'uMouse', 'uCalm']);
+      progScreen = program(SCREEN, ['uTex', 'uCells', 'uRes', 'uGapPx', 'uBg']);
     } catch (e) { return false; }
     buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
@@ -196,18 +207,19 @@ function glField(host, { gap = 10, fps = 30 } = {}) {
     const a = U.get(progCells);
     gl.uniform2f(a.uCells, cols, rows); gl.uniform1f(a.uGap, gap); gl.uniform1f(a.uT, t); gl.uniform1f(a.uBurst, burst);
     gl.uniform3f(a.uMouse, mouse.x, mouse.y, mouse.a);
+    gl.uniform4fv(a.uCalm, [0, 1].flatMap((k) => calm[k] || [0, 0, 0, 0]));
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.viewport(0, 0, cv.width, cv.height);
     gl.useProgram(progScreen);
     const b = U.get(progScreen);
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex);
-    gl.uniform1i(b.uTex, 0); gl.uniform2f(b.uCells, cols, rows); gl.uniform2f(b.uRes, cv.width, cv.height); gl.uniform1f(b.uGapPx, gap * dpr);
+    gl.uniform1i(b.uTex, 0); gl.uniform2f(b.uCells, cols, rows); gl.uniform2f(b.uRes, cv.width, cv.height); gl.uniform1f(b.uGapPx, gap * dpr); gl.uniform3f(b.uBg, ...bg.map((c) => c / 255));
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
   ok = init();
   if (!ok) { cv.remove(); return null; }
-  const d = driver(host, cv, draw, { fps });
+  const d = driver(host, cv, draw, { fps, start });
   cv.addEventListener('webglcontextlost', (e) => { e.preventDefault(); ok = false; });
   cv.addEventListener('webglcontextrestored', () => { ok = init(); d.redraw(); });
   d.redraw();
@@ -234,7 +246,7 @@ function makeNoise(seed = 7) {
   };
 }
 
-function canvasField(host, { gap = 10 } = {}) {
+function canvasField(host, { gap = 10, bg = LOOK.bg, start, calm = [] } = {}) {
   const cv = makeCanvas(host);
   const g = cv.getContext('2d', { alpha: false });
   const noise = makeNoise();
@@ -253,7 +265,7 @@ function canvasField(host, { gap = 10 } = {}) {
       cv.style.width = W + 'px'; cv.style.height = H + 'px';
       cols = Math.ceil(W / gap) + 1; rows = Math.ceil(H / gap) + 1;
     }
-    g.fillStyle = rgb(LOOK.bg);
+    g.fillStyle = rgb(bg);
     g.fillRect(0, 0, cv.width, cv.height);
     const sc = LOOK.scale, z = t, mx = mouse.x, my = mouse.y, ma = mouse.a;
     for (let j = 0; j < rows; j++) {
@@ -263,16 +275,21 @@ function canvasField(host, { gap = 10 } = {}) {
         let v = noise(nx + z * 0.5, ny - z * 0.2, z * 0.3) * 0.9 + noise(nx * 2.2 + 31, ny * 2.2, z * 0.6) * 0.22;
         if (ma > 0) { const dx = x - mx, dy = y - my, d2 = dx * dx + dy * dy; if (d2 < R * R) v += (1 - Math.sqrt(d2) / R) * 0.42 * ma; }
         if (burst > 0) v += burst * (0.5 + 0.5 * Math.sin((x + y) * 0.015 - t * 60)) * 0.6;
+        const v0 = v;
+        for (const r of calm) {
+          const ex = Math.max(r[0] - x, x - r[2], 0), ey = Math.max(r[1] - y, y - r[3], 0), k = Math.min(1, Math.sqrt(ex * ex + ey * ey) / CALM.fade);
+          v = Math.min(v, v0 - CALM.drop * (1 - k * k * (3 - 2 * k)));
+        }
         let s;
         if (v >= T) s = v < T + 0.03 ? edge : v < T + 0.07 ? mid : hot;
         else if (v >= G0) s = grey[Math.min(5, ((v - G0) / (T - G0) * 6) | 0)];
-        else if (v > -0.22 && noise(nx * 0.35 + 7, ny * 0.35, z * 0.15) > -0.05) s = faint;
+        else if (v0 > -0.22 && noise(nx * 0.35 + 7, ny * 0.35, z * 0.15) > -0.05) s = faint;
         else continue;
         g.drawImage(s, (x * dpr - s.width / 2) | 0, (y * dpr - s.height / 2) | 0);
       }
     }
   }
-  const d = driver(host, cv, draw, { fps: 20 });
+  const d = driver(host, cv, draw, { fps: 20, start });
   d.redraw();
   return d;
 }

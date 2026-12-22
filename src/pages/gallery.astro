@@ -25,7 +25,7 @@ const count = items.length;
 >
   <div class="wall" data-wall>
     <h1 class="visually-hidden">Gallery</h1>
-    <div class="wall__view" data-view tabindex="0" role="region" aria-roledescription="canvas" aria-label={`Gallery wall, ${count} pieces. Drag, scroll or use the arrow keys to move around, and press Enter to open the piece in the middle. The Index button lists every piece.`}>
+    <div class="wall__view" data-view data-opening={g.opening.join(',')} tabindex="0" role="region" aria-roledescription="canvas" aria-label={`Gallery wall, ${count} pieces. Drag, scroll or use the arrow keys to move around, and press Enter to open the piece in the middle. The Index button lists every piece.`}>
       <div class="wall__plane" data-plane aria-hidden="true"></div>
     </div>
 

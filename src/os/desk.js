@@ -1,5 +1,5 @@
 // Angel OS, desktop shell: windows, menus, desktop icons, a dock and right-click menus.
-import { APPS, SLOT, PROJECTS, PERSON, glyph, copyEmail, copyText, goNormal, linkFor, store } from './content.js';
+import { APPS, SLOT, PROJECTS, PERSON, glyph, copyEmail, copyText, goNormal, linkFor, store, warmWelcome } from './content.js';
 import { $, RM, say, clock, setWall, savedWall, WALLS, wallField, routeApp, setRoute } from './shared.js';
 
 const desk = $('#desk'), layer = $('#windows');
@@ -26,9 +26,19 @@ function ctxFor(win) {
   };
 }
 
+// One click opens things. For people who double-click out of habit, the second click would land inside the
+// window that just opened (or bring the one under it to the front), so a mouse press right after opening is ignored.
+let quietUntil = 0, quiet = false;
+desk.addEventListener('pointerdown', (e) => {
+  quiet = e.pointerType === 'mouse' && performance.now() < quietUntil;
+  if (quiet) { e.stopPropagation(); e.preventDefault(); setTimeout(() => { quiet = false; }, 400); }
+}, true);
+['click', 'dblclick'].forEach((t) => desk.addEventListener(t, (e) => { if (quiet) { e.stopPropagation(); e.preventDefault(); } }, true));
+
 export function open(id, opts = {}, from, { push = true } = {}) {
   const app = APPS[id];
   if (!app) return null;
+  if (from) quietUntil = performance.now() + 350;
   const key = SLOT[id] || id;
   let win = wins.get(key);
   if (win) {
@@ -73,13 +83,15 @@ function build(win, id, opts) {
 }
 
 function createWin(id, key, app, from) {
-  let [w, h] = app.size;
+  let [w, h] = app.narrow && vw() - 160 < app.size[0] * 0.8 ? app.narrow : app.size;
   const maxH = vh() - MENU_H - DOCK_SPACE - 16;
   w = Math.min(w, vw() - 160);
   h = Math.min(h, maxH);
   let x, y;
   if (id === 'welcome') {
-    x = Math.round((vw() - w) / 2 + 40);
+    // centred, but clear of the icon columns when there is room for both
+    const cols = Math.ceil(icons.filter((ic) => !ic.el.hidden).length / Math.max(1, Math.floor((vh() - MENU_H - DOCK_SPACE - 16) / ICON_H)));
+    x = Math.max(Math.round((vw() - w) / 2 + 16), 14 + cols * (ICON_W + 8) + 4);
     y = Math.round(MENU_H + (maxH - h) / 2 + 8);
   } else {
     const n = count++ % 6;
@@ -266,8 +278,8 @@ function wire(win) {
 }
 
 // ---------------------------------------------------------------- desktop icons
-// Left column by default. Click selects, double-click opens, drag moves (all selected icons together),
-// drag on the empty desktop draws a selection box, right-click shows what you can do.
+// Left column by default. One click opens, drag moves (all selected icons together), Shift or Ctrl and a click
+// selects without opening, drag on the empty desktop draws a selection box, right-click shows what you can do.
 const P = Object.fromEntries(PROJECTS.map((p) => [p.id, p]));
 const ICONS = [
   { id: 'topout', label: 'Topout', html: glyph('folder', { p: P.topout }), app: 'topout', p: P.topout },
@@ -305,6 +317,8 @@ const select = (ic, add) => {
   if (ic) { selected.add(ic); ic.el.classList.add('is-sel'); }
 };
 
+const openFromIcon = (ic) => open(ic.app, {}, ic.el);
+
 ICONS.forEach((def, i) => {
   const b = document.createElement('button');
   b.type = 'button';
@@ -316,10 +330,10 @@ ICONS.forEach((def, i) => {
   if (def.secret && !store.get('topped')) b.hidden = true;
   placeIcon(ic, icons.filter((x) => !x.el.hidden).length - 1);
 
-  b.addEventListener('dblclick', () => open(ic.app, {}, b));
   b.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') { e.preventDefault(); open(ic.app, {}, b); }
-    if (e.key === ' ') { e.preventDefault(); select(ic, e.shiftKey || e.ctrlKey || e.metaKey); }
+    const add = e.shiftKey || e.ctrlKey || e.metaKey;
+    if (e.key === 'Enter' || (e.key === ' ' && !add)) { e.preventDefault(); select(ic); openFromIcon(ic); }
+    if (e.key === ' ' && add) { e.preventDefault(); select(ic, true); }
     if (e.key === 'ContextMenu' || (e.shiftKey && e.key === 'F10')) { e.preventDefault(); const r = b.getBoundingClientRect(); iconMenu(ic, r.right, r.top + 20, true); }
   });
   b.addEventListener('contextmenu', (e) => { e.preventDefault(); if (!selected.has(ic)) select(ic); iconMenu(ic, e.clientX, e.clientY); });
@@ -328,24 +342,23 @@ ICONS.forEach((def, i) => {
     e.stopPropagation();
     const add = e.shiftKey || e.ctrlKey || e.metaKey;
     if (!selected.has(ic) || add) select(ic, add);
-    // touch screens: a tap opens, like a phone
-    if (e.pointerType !== 'mouse') b.dataset.tap = '1';
     const start = { x: e.clientX, y: e.clientY }, group = [...selected].map((s) => ({ s, x: s.x, y: s.y }));
     let dragging = false;
     b.setPointerCapture(e.pointerId);
     const mv = (ev) => {
       const dx = ev.clientX - start.x, dy = ev.clientY - start.y;
-      if (!dragging && Math.hypot(dx, dy) < 4) return;
-      if (!dragging) { dragging = true; b.dataset.tap = ''; group.forEach(({ s }) => s.el.classList.add('is-dragged')); document.body.classList.add('is-dragging'); }
+      // a hand that wobbles while clicking stays a click; fingers get a little more room
+      if (!dragging && Math.hypot(dx, dy) < (e.pointerType === 'mouse' ? 5 : 9)) return;
+      if (!dragging) { dragging = true; group.forEach(({ s }) => s.el.classList.add('is-dragged')); document.body.classList.add('is-dragging'); }
       group.forEach((g) => { g.s.x = clamp(g.x + dx, 0, vw() - ICON_W); g.s.y = clamp(g.y + dy, MENU_H, vh() - ICON_H); g.s.el.style.transform = `translate(${g.s.x}px, ${g.s.y}px)`; });
     };
-    const up = () => {
+    const up = (ev) => {
       b.removeEventListener('pointermove', mv); b.removeEventListener('pointerup', up); b.removeEventListener('pointercancel', up);
       document.body.classList.remove('is-dragging');
       if (dragging) {
         group.forEach(({ s }) => { s.el.classList.remove('is-dragged'); s.x = Math.round(s.x / 8) * 8; s.y = Math.round(s.y / 8) * 8; s.el.style.transform = `translate(${s.x}px, ${s.y}px)`; });
         saveIcons();
-      } else if (b.dataset.tap) { b.dataset.tap = ''; open(ic.app, {}, b); }
+      } else if (ev.type === 'pointerup' && !add) { select(ic); openFromIcon(ic); }
     };
     b.addEventListener('pointermove', mv); b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up);
   });
@@ -584,6 +597,7 @@ function boot(force) {
   const el = $('#boot'), log = $('#boot-log'), barEl = $('#boot-bar');
   booted = false;
   if ((seen || RM || location.hash) && !force) { el.classList.add('is-done'); start(); return; }
+  warmWelcome();
   el.classList.remove('is-done'); log.innerHTML = ''; barEl.innerHTML = '<i></i>'.repeat(28);
   const dots = barEl.querySelectorAll('i');
   LINES.forEach((l, i) => timers.push(setTimeout(() => { const d = document.createElement('div'); d.textContent = l || ' '; log.appendChild(d); }, i * 170)));

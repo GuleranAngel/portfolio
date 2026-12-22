@@ -31,7 +31,8 @@ FOLDERS.Work = [
   { type: 'text', name: 'about.txt' },
   { type: 'contact', name: 'contact.vcf' }
 ];
-export const SIDEBAR = ['Work', 'Topout', 'Atlas Pay', 'POG'];
+// One Face, Six Words has no folder window: it opens its own poster viewer
+export const SIDEBAR = ['Work', 'Topout', 'Atlas Pay', 'POG', 'One Face, Six Words'];
 
 export function glyph(kind, opts = {}) {
   if (kind === 'posters') return `<span class="glyph glyph--posters" aria-hidden="true"><i></i><i style="background-image:url('${opts.p ? opts.p.files[0].thumb : ''}')"></i></span>`;
@@ -77,6 +78,12 @@ export async function copyText(text, ctx, done = 'Copied') {
   catch (e) { ctx.say(text); }
 }
 export const copyEmail = (ctx) => copyText(PERSON.email, ctx, 'Email copied');
+// "Write an email" does the same thing everywhere: on the desktop it opens the message window
+// (the address, a copy button and a way into the mail app), on the phone it goes straight to the mail app.
+const mailBtn = (ctx, label = 'Write an email', subject = '') => (ctx.mode === 'desk'
+  ? `<button type="button" class="os-btn os-btn--hot" data-mail="${esc(subject)}">${label}</button>`
+  : `<a class="os-btn os-btn--hot" href="mailto:${PERSON.email}${subject ? '?subject=' + encodeURIComponent(subject) : ''}">${label}</a>`);
+const wireMail = (body, ctx) => body.querySelectorAll('[data-mail]').forEach((b) => b.addEventListener('click', () => ctx.open('mail', { subject: b.dataset.mail }, b)));
 
 function folder(body, { name = 'Work' } = {}, ctx) {
   const render = (n) => {
@@ -90,7 +97,7 @@ function folder(body, { name = 'Work' } = {}, ctx) {
     const head = p
       ? `<header class="folder__head"><div><h2>${esc(p.name)}</h2><p>${esc(p.desc)}</p></div><a class="os-btn" href="${caseUrl(p)}" data-case>Read the case study</a></header>`
       : `<header class="folder__head"><div><h2>Selected work</h2><p>Three brands and a poster series, each built from one idea. Open one to look around.</p></div></header>`;
-    const hint = ctx.mode === 'desk' ? 'Double-click to open' : 'Tap to open';
+    const hint = ctx.mode === 'desk' ? 'Click to open' : 'Tap to open';
     body.innerHTML = `<div class="folder ${side ? '' : 'folder--solo'}">${side}<div class="folder__main">${head}
       <ul class="folder__grid" role="list">${files.map((f, i) => `<li><button type="button" class="file" data-i="${i}">${thumb(f)}<span class="file__name">${esc(f.name)}</span></button></li>`).join('')}</ul>
       <p class="folder__status" aria-live="polite">${files.length} items. ${hint}.</p></div></div>`;
@@ -98,7 +105,7 @@ function folder(body, { name = 'Work' } = {}, ctx) {
     lazyImages(body);
     const cs = body.querySelector('[data-case]');
     if (cs) cs.addEventListener('click', (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); ctx.open('case', { p }, cs); });
-    body.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => render(b.dataset.go)));
+    body.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => { const x = PROJECT_OF[b.dataset.go]; if (x && x.kind === 'posters') ctx.open(x.id, {}, b); else render(b.dataset.go); }));
     const openFile = (f, b) => {
       if (f.type === 'folder') return ctx.mode === 'desk' ? render(f.name) : ctx.open(f.id, {}, b);
       if (f.type === 'posters') return ctx.open(f.id, {}, b);
@@ -114,13 +121,8 @@ function folder(body, { name = 'Work' } = {}, ctx) {
         b.classList.add('is-sel');
         status.textContent = `${files.length} items, 1 selected: ${f.name}`;
       };
-      if (ctx.mode === 'desk') {
-        b.addEventListener('click', select);
-        b.addEventListener('dblclick', () => openFile(f, b));
-        b.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); openFile(f, b); } });
-      } else {
-        b.addEventListener('click', () => openFile(f, b));
-      }
+      // one click opens, like the icons on the desktop (the second click of a double-click does nothing extra)
+      b.addEventListener('click', (e) => { if (e.detail > 1) return; if (ctx.mode === 'desk') select(); openFile(f, b); });
       const menu = (e) => {
         if (!ctx.menu) return;
         select();
@@ -394,8 +396,9 @@ function about(body, _o, ctx) {
     <h3>Selected work</h3>
     <ul class="doc__work">${PROJECTS.map((p) => `<li><button type="button" data-open="${p.id}">${esc(p.name)}</button><span>${esc(p.sector)}</span></li>`).join('')}</ul>
     <p>Ten years of logos, brand systems, 3D and motion, for founders and for studios.</p>
-    <p><a href="mailto:${PERSON.email}">${esc(PERSON.email)}</a></p>
+    <p><a href="mailto:${PERSON.email}"${ctx.mode === 'desk' ? ' data-mail=""' : ''}>${esc(PERSON.email)}</a></p>
   </article>`;
+  body.querySelectorAll('a[data-mail]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); ctx.open('mail', {}, a); }));
   body.querySelectorAll('[data-open]').forEach((b) => b.addEventListener('click', () => ctx.open(b.dataset.open, {}, b)));
 }
 
@@ -412,13 +415,14 @@ function contact(body, _o, ctx) {
     <p>${esc(PERSON.role)}. ${esc(PERSON.base)}.</p>
     <p class="card__mail" translate="no">${esc(PERSON.email)}</p>
     <div class="os-row">
-      <a class="os-btn os-btn--hot" href="mailto:${PERSON.email}">Write an email</a>
+      ${mailBtn(ctx)}
       <button class="os-btn" type="button" data-a="copy">Copy email</button>
     </div>
     <div class="os-row">
       <a class="os-btn os-btn--quiet" href="${PERSON.behance}" target="_blank" rel="noopener">Behance</a>
       <a class="os-btn os-btn--quiet" href="${PERSON.linkedin}" target="_blank" rel="noopener">LinkedIn</a>
     </div></div>`;
+  wireMail(body, ctx);
   body.querySelector('[data-a=copy]').addEventListener('click', () => copyEmail(ctx));
 }
 
@@ -427,8 +431,9 @@ function mail(body, { subject = '' } = {}, ctx) {
     <div class="mail__row"><span id="mail-to">To</span><span translate="no" aria-labelledby="mail-to">${esc(PERSON.email)}</span></div>
     <label class="mail__row"><span>Subject</span><input name="s" value="${esc(subject)}" placeholder="A new brand for…" autocomplete="off"></label>
     <label class="mail__msg"><span class="sr-only">Message</span><textarea name="m" placeholder="Hi Angel,"></textarea></label>
-    <div class="os-row os-row--end"><button class="os-btn os-btn--hot" type="submit">Open in my mail app</button></div></form>`;
+    <div class="os-row os-row--end"><button class="os-btn" type="button" data-a="copy">Copy email</button><button class="os-btn os-btn--hot" type="submit">Open in my mail app</button></div></form>`;
   const form = body.querySelector('form');
+  body.querySelector('[data-a=copy]').addEventListener('click', () => copyEmail(ctx));
   form.addEventListener('submit', (e) => {
     e.preventDefault();
     location.href = `mailto:${PERSON.email}?subject=${encodeURIComponent(form.s.value.trim())}&body=${encodeURIComponent(form.m.value.trim())}`;
@@ -593,8 +598,9 @@ function topped(body, _o, ctx) {
     <h2>You topped out.</h2>
     <p>You found the hidden route on Board B: 21 holds, a 7.5° ray grid and 9 faces. That means you actually looked at the work, which is exactly the kind of person I like working with.</p>
     <p>Say hi with the subject “Topped out” and I’ll know you got here.</p>
-    <div class="os-row"><a class="os-btn os-btn--hot" href="mailto:${PERSON.email}?subject=${encodeURIComponent('Topped out')}">Say hi</a></div>
+    <div class="os-row">${mailBtn(ctx, 'Say hi', 'Topped out')}</div>
   </article>`;
+  wireMail(body, ctx);
   body.querySelector('.gif-next').addEventListener('click', () => {
     gifN = (gifN + 1) % GIFS.length;
     const g = GIFS[gifN];
@@ -685,26 +691,34 @@ function info(body, { file, p } = {}, ctx) {
     <dl>${rows.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl></div>`;
 }
 
+// Welcome: the work first, as four pictures, then who made it. Laid out to fit a small laptop without scrolling.
 function welcome(body, _o, ctx) {
-  body.innerHTML = `<div class="hello">
-    <h1 class="hello__title">Hi, I’m Angel.</h1>
-    <p class="hello__lede">${esc(LEDE)}</p>
-    <ul class="hello__work" role="list">${PROJECTS.map((p) => `<li><button type="button" data-open="${p.id}" style="--accent:${p.color}">${glyph(p.kind === 'posters' ? 'posters' : 'folder', { p })}<span class="hello__name">${esc(p.name)}</span><span class="hello__sector">${esc(p.sector)}</span></button></li>`).join('')}
-      <li><button type="button" data-open="gallery" style="--accent:#7c5cff">${glyph('capsule')}<span class="hello__name">gallery.exe</span><span class="hello__sector">${DATA.gallery.items.length} more pieces, as a game</span></button></li></ul>
-    <div class="os-row">
-      <a class="os-btn os-btn--hot" href="mailto:${PERSON.email}">Write an email</a>
-      <button class="os-btn" type="button" data-a="copy">Copy email</button>
+  body.innerHTML = `<div class="hello-box"><div class="hello">
+    <div class="hello__left">
+      <ul class="hello__work" role="list">${PROJECTS.map((p) => `<li><button type="button" data-open="${p.id}"><span class="hello__pic"${p.cover.srcset ? '' : ' style="--py:100%"'}><img src="${p.cover.src}"${p.cover.srcset ? ` srcset="${p.cover.srcset}" sizes="240px"` : ''} alt="" width="480" height="270" decoding="async"></span><span class="hello__name">${esc(p.name)}</span><span class="hello__sector">${esc(p.sector)}</span></button></li>`).join('')}</ul>
+      <button type="button" class="hello__more" data-open="gallery"><span class="dock-capsule" aria-hidden="true"><i></i><i></i></span><span class="hello__name">gallery.exe</span><span class="hello__sector">${DATA.gallery.items.length} more pieces</span></button>
     </div>
-    ${ctx.mode === 'desk' ? '<p class="hello__hint">Double-click to open things. Drag anything around. Right-click for more.</p>' : ''}
-  </div>`;
+    <div class="hello__side">
+      <h1 class="hello__title">Hi, I’m Angel.</h1>
+      <p class="hello__lede">${esc(LEDE)}</p>
+      <div class="os-row">
+        ${mailBtn(ctx)}
+        <button class="os-btn" type="button" data-a="copy">Copy email</button>
+      </div>
+      <p class="hello__alt">Prefer a normal website? <a href="${NORMAL_URL}" data-switch>Switch to it</a></p>
+    </div>
+  </div></div>`;
   body.querySelectorAll('[data-open]').forEach((b) => b.addEventListener('click', () => ctx.open(b.dataset.open, {}, b)));
+  wireMail(body, ctx);
   body.querySelector('[data-a=copy]').addEventListener('click', () => copyEmail(ctx));
 }
+// the four pictures load while the boot text runs, so the window opens complete
+export const warmWelcome = () => PROJECTS.forEach((p) => { const i = new Image(); if (p.cover.srcset) { i.sizes = '240px'; i.srcset = p.cover.srcset; } i.src = p.cover.src; });
 
 // ---------------------------------------------------------------- registry
-// size = desktop window size; route = the #hash that opens it
+// size = desktop window size; narrow = the size to use when the screen can't fit that width; route = the #hash that opens it
 export const APPS = {
-  welcome: { title: 'Welcome', size: [560, 600], route: '', build: welcome },
+  welcome: { title: 'Welcome', size: [900, 512], narrow: [640, 780], route: '', build: welcome },
   work: { title: 'Work', size: [880, 600], route: 'work', build: (b, o, c) => folder(b, { name: 'Work' }, c) },
   topout: { title: 'Work / Topout', size: [880, 620], route: 'topout', build: (b, o, c) => folder(b, { name: 'Topout' }, c) },
   atlas: { title: 'Work / Atlas Pay', size: [880, 620], route: 'atlas', build: (b, o, c) => folder(b, { name: 'Atlas Pay' }, c) },
