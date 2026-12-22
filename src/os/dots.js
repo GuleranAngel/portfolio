@@ -9,13 +9,16 @@
 //   gap    px between dots
 //   bg     background colour, [r, g, b]
 //   start  where the drift begins (random by default), so a still frame can be a chosen one
+//   scale  noise step per dot: smaller numbers make bigger shapes
+//   warm   [x0, x1, amount]: the field is warmer past x1 (px) and colder before x0, so the orange shapes gather on that side
+//   fade   px over which the field comes back outside a calm box
 //   calm   up to two boxes, [x0, y0, x1, y1] in px, where nothing lights up: text sits there. The array can be
-//          changed in place, then call redraw()
+//          changed in place, then call redraw(). The same goes for warm
 
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // one look, shared by both renderers
-const CALM = { drop: 0.95, fade: 170 }; // how far the noise drops inside a calm box, and how softly it comes back outside
+const CALM = { drop: 0.95, fade: 170 }; // how far the noise drops inside a calm box, and over how many px it comes back outside
 const LOOK = {
   bg: [0x11, 0x11, 0x0f],
   scale: 0.07, // noise step per dot
@@ -112,18 +115,19 @@ const HEAD = '#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\n
 const v3 = (rgb) => `vec3(${rgb.map((c) => (c / 255).toFixed(4)).join(',')})`;
 
 const CELLS = HEAD + NOISE + `
-uniform vec2 uCells; uniform float uGap, uT, uBurst; uniform vec3 uMouse; uniform vec4 uCalm[2];
-float calm(vec2 p, vec4 r){ return r.z <= r.x ? 0.0 : 1.0 - smoothstep(0.0, ${CALM.fade.toFixed(1)}, length(max(max(r.xy - p, p - r.zw), 0.0))); }
+uniform vec2 uCells; uniform float uGap, uT, uBurst; uniform vec3 uMouse, uWarm; uniform vec4 uCalm[2]; uniform float uScale, uFade;
+float calm(vec2 p, vec4 r){ return r.z <= r.x ? 0.0 : 1.0 - smoothstep(0.0, uFade, length(max(max(r.xy - p, p - r.zw), 0.0))); }
 void main(){
   vec2 c = floor(gl_FragCoord.xy);
   vec2 ij = vec2(c.x, uCells.y - 1.0 - c.y);
-  vec2 n = ij * ${LOOK.scale.toFixed(3)};
+  vec2 n = ij * uScale;
   float z = uT, K = 0.92;
   float v = cnoise(vec3(n.x + z * 0.5, n.y - z * 0.2, z * 0.3)) * 0.9 * K + cnoise(vec3(n * 2.2 + vec2(31.0, 0.0), z * 0.6)) * 0.22 * K;
   vec2 p = (ij + 0.5) * uGap;
   float d = distance(p, uMouse.xy);
   if (d < ${LOOK.mouseR.toFixed(1)}) v += (1.0 - d / ${LOOK.mouseR.toFixed(1)}) * 0.42 * uMouse.z;
   v += uBurst * (0.5 + 0.5 * sin((p.x + p.y) * 0.015 - z * 60.0)) * 0.6;
+  if (uWarm.y > uWarm.x) v += (smoothstep(uWarm.x, uWarm.y, p.x) * 2.0 - 1.0) * uWarm.z;
   float v0 = v;
   v -= max(calm(p, uCalm[0]), calm(p, uCalm[1])) * ${CALM.drop.toFixed(2)};
   vec3 col = vec3(0.0); float r = 0.0;
@@ -152,7 +156,7 @@ void main(){
   gl_FragColor = vec4(mix(uBg, c.rgb, a), 1.0);
 }`;
 
-function glField(host, { gap = 10, fps = 30, bg = LOOK.bg, start, calm = [] } = {}) {
+function glField(host, { gap = 10, fps = 30, bg = LOOK.bg, scale = LOOK.scale, warm = [0, 0, 0], start, calm = [], fade = CALM.fade } = {}) {
   const cv = makeCanvas(host);
   const gl = cv.getContext('webgl', { alpha: false, antialias: false, depth: false, stencil: false, premultipliedAlpha: false, powerPreference: 'low-power' });
   if (!gl) { cv.remove(); return null; }
@@ -169,7 +173,7 @@ function glField(host, { gap = 10, fps = 30, bg = LOOK.bg, start, calm = [] } = 
   };
   function init() {
     try {
-      progCells = program(CELLS, ['uCells', 'uGap', 'uT', 'uBurst', 'uMouse', 'uCalm']);
+      progCells = program(CELLS, ['uCells', 'uGap', 'uT', 'uBurst', 'uMouse', 'uWarm', 'uScale', 'uFade', 'uCalm']);
       progScreen = program(SCREEN, ['uTex', 'uCells', 'uRes', 'uGapPx', 'uBg']);
     } catch (e) { return false; }
     buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
@@ -206,7 +210,7 @@ function glField(host, { gap = 10, fps = 30, bg = LOOK.bg, start, calm = [] } = 
     gl.useProgram(progCells);
     const a = U.get(progCells);
     gl.uniform2f(a.uCells, cols, rows); gl.uniform1f(a.uGap, gap); gl.uniform1f(a.uT, t); gl.uniform1f(a.uBurst, burst);
-    gl.uniform3f(a.uMouse, mouse.x, mouse.y, mouse.a);
+    gl.uniform3f(a.uMouse, mouse.x, mouse.y, mouse.a); gl.uniform3f(a.uWarm, ...warm); gl.uniform1f(a.uScale, scale); gl.uniform1f(a.uFade, fade);
     gl.uniform4fv(a.uCalm, [0, 1].flatMap((k) => calm[k] || [0, 0, 0, 0]));
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
@@ -246,7 +250,7 @@ function makeNoise(seed = 7) {
   };
 }
 
-function canvasField(host, { gap = 10, bg = LOOK.bg, start, calm = [] } = {}) {
+function canvasField(host, { gap = 10, bg = LOOK.bg, scale = LOOK.scale, warm = [0, 0, 0], start, calm = [], fade = CALM.fade } = {}) {
   const cv = makeCanvas(host);
   const g = cv.getContext('2d', { alpha: false });
   const noise = makeNoise();
@@ -267,7 +271,7 @@ function canvasField(host, { gap = 10, bg = LOOK.bg, start, calm = [] } = {}) {
     }
     g.fillStyle = rgb(bg);
     g.fillRect(0, 0, cv.width, cv.height);
-    const sc = LOOK.scale, z = t, mx = mouse.x, my = mouse.y, ma = mouse.a;
+    const sc = scale, z = t, mx = mouse.x, my = mouse.y, ma = mouse.a;
     for (let j = 0; j < rows; j++) {
       const y = j * gap + gap / 2, ny = j * sc;
       for (let i = 0; i < cols; i++) {
@@ -275,9 +279,10 @@ function canvasField(host, { gap = 10, bg = LOOK.bg, start, calm = [] } = {}) {
         let v = noise(nx + z * 0.5, ny - z * 0.2, z * 0.3) * 0.9 + noise(nx * 2.2 + 31, ny * 2.2, z * 0.6) * 0.22;
         if (ma > 0) { const dx = x - mx, dy = y - my, d2 = dx * dx + dy * dy; if (d2 < R * R) v += (1 - Math.sqrt(d2) / R) * 0.42 * ma; }
         if (burst > 0) v += burst * (0.5 + 0.5 * Math.sin((x + y) * 0.015 - t * 60)) * 0.6;
+        if (warm[1] > warm[0]) { const k = Math.max(0, Math.min(1, (x - warm[0]) / (warm[1] - warm[0]))); v += (k * k * (3 - 2 * k) * 2 - 1) * warm[2]; }
         const v0 = v;
         for (const r of calm) {
-          const ex = Math.max(r[0] - x, x - r[2], 0), ey = Math.max(r[1] - y, y - r[3], 0), k = Math.min(1, Math.sqrt(ex * ex + ey * ey) / CALM.fade);
+          const ex = Math.max(r[0] - x, x - r[2], 0), ey = Math.max(r[1] - y, y - r[3], 0), k = Math.min(1, Math.sqrt(ex * ex + ey * ey) / fade);
           v = Math.min(v, v0 - CALM.drop * (1 - k * k * (3 - 2 * k)));
         }
         let s;

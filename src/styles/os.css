@@ -215,6 +215,10 @@ html[data-mode="phone"] .toast { top: calc(env(safe-area-inset-top, 0px) + 44px)
 .hello__side { display: flex; flex-direction: column; gap: 16px; min-width: 0; padding-top: 6px; }
 .hello__title { font-size: 38px; font-weight: 500; letter-spacing: -.035em; line-height: 1; text-wrap: balance; }
 .hello__lede { font-size: 17px; line-height: 1.5; color: var(--os-ink); text-wrap: pretty; }
+/* the portrait takes the height that is left, so the window never has to scroll for it */
+.hello__me { flex: 1 1 0; min-height: 64px; max-height: 176px; display: flex; align-items: flex-end; gap: 14px; }
+.hello__me .me { flex: none; height: 100%; aspect-ratio: 1; border-radius: 9px; }
+.hello__open { padding-bottom: 2px; font-size: 15px; font-weight: 500; line-height: 1.35; letter-spacing: -.01em; text-wrap: balance; }
 .hello__alt { margin-top: auto; padding-bottom: 4px; color: var(--os-mut); font-size: 14px; }
 .hello__alt a { color: var(--os-accent-ink); text-underline-offset: 3px; white-space: nowrap; }
 .hello__alt a:hover { color: var(--os-ink); }
@@ -236,6 +240,15 @@ html[data-mode="phone"] .toast { top: calc(env(safe-area-inset-top, 0px) + 44px)
 @container hello (max-width: 660px) {
   .hello { grid-template-columns: minmax(0, 1fr); align-content: start; gap: 24px; }
   .hello__alt { margin-top: 4px; }
+  .hello__me { flex: none; height: 176px; }
+}
+/* upright tablets: the portrait sits beside the text instead of under it */
+@container hello (min-width: 520px) and (max-width: 660px) {
+  .hello__side { display: grid; grid-template-columns: minmax(0, 1fr) 176px; gap: 14px 28px; align-content: start; }
+  .hello__side > * { grid-column: 1; }
+  .hello__me { display: contents; }
+  .hello__me .me { grid-column: 2; grid-row: 1 / span 5; width: 176px; height: 176px; align-self: start; }
+  .hello__open { grid-column: 1; padding: 0; }
 }
 
 /* folder */
@@ -340,6 +353,33 @@ body.is-dragging .doom__screen iframe { pointer-events: none; }
 .doc a:not(.os-btn) { color: var(--os-accent-ink); }
 .doc__role { color: var(--os-mut); margin-top: -6px; }
 .doc--note { max-width: none; }
+/* about.txt: the text beside the portrait, the portrait edge to edge */
+.about-box { height: 100%; container: about / size; }
+.about { height: 100%; display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+.about .doc { overflow-y: auto; }
+.about .me { width: min(100cqh, 52cqw); height: 100cqh; }
+@container about (max-height: 534px) and (min-width: 721px) {
+  .about .doc { padding: 20px 28px; gap: 9px; font-size: 15px; line-height: 1.5; }
+  .about .doc h2 { font-size: 27px; }
+  .about .doc h3 { margin-top: 4px; }
+  .about .doc__role { margin-top: -4px; }
+  .about .doc__work li { padding: 3px 0; }
+}
+@container about (max-width: 720px) {
+  .about { height: auto; grid-template-columns: minmax(0, 1fr); }
+  .about .me { order: -1; width: 100%; height: min(100cqw, 62cqh); }
+}
+
+/* The portrait. The photo sits on top behind a mask of small holes; the holes grow until they meet. */
+@property --me-r { syntax: '<percentage>'; inherits: false; initial-value: -14%; }
+@property --me-a { syntax: '<number>'; inherits: false; initial-value: 0; }
+.me { position: relative; display: block; aspect-ratio: 1; overflow: hidden; background: #111110; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.me img { display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+.me__dots, .me__photo { position: absolute; inset: 0; }
+.me__photo { --me-r: -14%; --me-a: 0;
+  mask: radial-gradient(circle farthest-corner, #000 var(--me-r), transparent calc(var(--me-r) + 14%)) 0 0 / 4% 4%, linear-gradient(rgb(0 0 0 / var(--me-a)) 0 0);
+  transition: --me-r .55s cubic-bezier(.3, .1, .3, 1), --me-a .15s linear; }
+.me.is-over .me__photo, .me[aria-pressed="true"] .me__photo { --me-r: 100%; --me-a: 1; transition-delay: 0s, .42s; }
 .gif-wrap { margin: 0 0 4px; display: flex; flex-direction: column; gap: 8px; }
 .gif { position: relative; max-width: 100%; border-radius: 10px; overflow: hidden; background: var(--os-paper-3); }
 .gif video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
@@ -432,6 +472,8 @@ html[data-mode="phone"] .hello__work button { grid-template-columns: 1fr; }
 html[data-mode="phone"] .hello__title { font-size: 34px; }
 html[data-mode="phone"] .hello .os-row .os-btn { flex: 1 1 auto; min-height: 46px; }
 html[data-mode="phone"] .doc { padding: 22px 20px; }
+html[data-mode="phone"] .about-box { height: auto; container-type: inline-size; }
+html[data-mode="phone"] .about .me { height: auto; aspect-ratio: 1; }
 html[data-mode="phone"] .card { padding: 22px 20px; }
 html[data-mode="phone"] .card .os-btn { flex: 1 1 auto; min-height: 46px; }
 html[data-mode="phone"] .viewer__stage { padding: 8px; }
@@ -626,7 +668,7 @@ html[data-mode="phone"] .ten { grid-template-columns: repeat(3, 1fr); }
 
 /* ------------------------------------------------------------ reduced motion */
 @media (prefers-reduced-motion: reduce) {
-  .win, .sheet, .app, .toast, .os-btn, .boot, .hello__pic img { transition-duration: 0s !important; }
+  .win, .sheet, .app, .toast, .os-btn, .boot, .hello__pic img, .me__photo { transition-duration: 0s !important; }
   .win.is-opening, .win.is-closing, .win.is-min { transform: none; }
   .sheet.is-opening, .sheet.is-closing { transform: none; opacity: 0; }
   .cm__machine *, .slot, .prize__card, .prize__cap i, .ten li { animation: none !important; transition: none !important; }

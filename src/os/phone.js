@@ -355,7 +355,7 @@ function unlock() {
     g = null;
     lockEl.classList.remove('is-held');
     if (axis === 'x') { if (e.type === 'pointerup' && Math.abs(dx) > 90) dismiss(note, dx); else note.style.transform = ''; }
-    if (axis === 'y') { if (e.type === 'pointerup' && (dy > 60 || (dy > 24 && dy / (e.timeStamp - t) > 0.25))) unlock(); else lockEl.style.transform = ''; }
+    if (axis === 'y') { if (e.type === 'pointerup' && (dy > 48 || (dy > 24 && dy / (e.timeStamp - t) > 0.15))) unlock(); else lockEl.style.transform = ''; }
   };
   lockEl.addEventListener('pointerup', end);
   lockEl.addEventListener('pointercancel', end);

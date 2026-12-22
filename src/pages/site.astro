@@ -12,10 +12,12 @@ const services = [
   ['Services', 'Brand identity & guidelines, logo design, visual systems, 3D objects & renders, motion'],
   ['Works with', 'Brands directly, studios<br /> & agencies as an embedded designer'],
   ['Handoff', 'Editable source files, brand guidelines, 3D scenes, specs for developers and animators'],
-  ['Clients', 'UK and Western Europe'],
+  ['Clients', 'Mostly US, some UK and Europe'],
+  ['In-house', 'MultiversX, 2024 to 2026.<br /> xMoney, since 2026.'],
   ['Languages', 'English, Romanian'],
-  ['Billing', 'Hourly, in EUR'],
+  ['Billing', 'Hourly, with an estimate before we start'],
   ['Revisions', 'As many rounds as it takes.<br /> You pay for time, not rounds.'],
+  ['Availability', 'Open to new projects and roles'],
 ];
 // a strip from the gallery wall, linking to /gallery
 const PICKS = ['718', '350', '723', '352', '702', '111', '719', '310', '241', '713'];
@@ -54,7 +56,7 @@ const strip = PICKS.map((id) => stills.find((s) => s.id === id)).filter(Boolean)
               <span class="label c-accent">01</span>
               <h3 class="p-name" id="p1-title">Topout</h3>
             </div>
-            <span class="label c-grey-3 p-sector">Bouldering gym</span>
+            <span class="label c-grey-3 p-sector">Bouldering gym, self-initiated</span>
           </div>
           <a class="btn btn-primary p-cta" href="/work/topout" aria-label="View case study: Topout"><span>View case study</span><span class="arrow" aria-hidden="true">→</span></a>
           <div class="p-media p-media-16x10">
@@ -77,7 +79,7 @@ const strip = PICKS.map((id) => stills.find((s) => s.id === id)).filter(Boolean)
               <span class="label c-accent">02</span>
               <h3 class="p-name" id="p2-title">Atlas Pay</h3>
             </div>
-            <span class="label c-grey-3 p-sector">Cross-border payments</span>
+            <span class="label c-grey-3 p-sector">Cross-border payments, self-initiated</span>
           </div>
           <a class="btn btn-primary p-cta" href="/work/atlas-pay" aria-label="View case study: Atlas Pay"><span>View case study</span><span class="arrow" aria-hidden="true">→</span></a>
           <div class="p-media">
@@ -100,7 +102,7 @@ const strip = PICKS.map((id) => stills.find((s) => s.id === id)).filter(Boolean)
               <span class="label c-accent">03</span>
               <h3 class="p-name" id="p3-title">POG</h3>
             </div>
-            <span class="label c-grey-3 p-sector">Streaming and gaming</span>
+            <span class="label c-grey-3 p-sector">Streaming and gaming, client work</span>
           </div>
           <a class="btn btn-primary p-cta" href="/work/pog" aria-label="View case study: POG"><span>View case study</span><span class="arrow" aria-hidden="true">→</span></a>
           <div class="p-media">
@@ -160,8 +162,11 @@ const strip = PICKS.map((id) => stills.find((s) => s.id === id)).filter(Boolean)
       <Divider tag="Services" id="services-title" />
       <div class="services-body">
         <div class="statement-col">
-          <p class="label c-accent">Approach</p>
-          <p class="statement">Every mark, render and file comes from the same pair of hands.</p>
+          <Picture class="me" name="angel-mirror" alt="Angel Guleran" sizes="196px" />
+          <div class="statement-text">
+            <p class="label c-accent">Approach</p>
+            <p class="statement">One designer on the whole project, start to finish.</p>
+          </div>
         </div>
         <dl class="datasheet">
           {services.map(([k, v]) => (
@@ -194,6 +199,8 @@ const strip = PICKS.map((id) => stills.find((s) => s.id === id)).filter(Boolean)
   .fade-top { position: absolute; inset: 0 0 auto; height: 160px; background: linear-gradient(rgba(0,0,0,0.55), rgba(0,0,0,0)); pointer-events: none; }
   .fade-bottom { position: absolute; inset: auto 0 0; height: 64%; background: linear-gradient(rgba(0,0,0,0), rgba(0,0,0,0.8)); pointer-events: none; }
   .hero-content { position: relative; height: 100%; display: flex; align-items: flex-end; justify-content: space-between; gap: 40px; padding-bottom: 88px; pointer-events: none; }
+  /* the calm boxes keep the words readable here, so the shapes can stay bright; only the last stretch fades into the page */
+  @media (min-width: 1200px) { .fade-top { display: none; } .fade-bottom { height: 90px; } }
   .hero-title { font-weight: 500; font-size: min(112px, calc((100vw - 508px) / 8.25)); line-height: 0.92; letter-spacing: -0.04em; color: var(--white); white-space: nowrap; } /* always three lines next to the intro, with room for a Windows scrollbar */
   .hero-intro { width: 320px; flex: none; text-align: right; margin-bottom: 6px; }
   @media (max-width: 1199px) {
@@ -277,7 +284,11 @@ const strip = PICKS.map((id) => stills.find((s) => s.id === id)).filter(Boolean)
 
   .services { background: var(--surface); padding: 96px 0 144px; }
   .services-body { display: flex; justify-content: space-between; gap: 48px; padding-top: 80px; }
-  .statement-col { display: flex; flex-direction: column; gap: 28px; max-width: 700px; }
+  .statement-col { display: flex; align-items: flex-start; gap: 32px; max-width: 700px; }
+  .statement-text { display: flex; flex-direction: column; gap: 28px; }
+  @media (min-width: 1200px) { .statement-text .statement { font-size: clamp(36px, 3.05vw, 44px); letter-spacing: -0.02em; } }
+  .statement-col :global(.me) { flex: none; display: block; width: clamp(140px, 13.6vw, 196px); }
+  .statement-col :global(.me img) { display: block; width: 100%; height: auto; }
   .datasheet { width: 532px; flex: none; background: var(--surface-raised); padding: 12px 28px 20px; }
   .ds-row { display: flex; gap: 24px; padding: 16px 0 18px; border-top: 1px solid var(--rule); }
   .ds-row:first-child { border-top: 0; }
@@ -291,7 +302,9 @@ const strip = PICKS.map((id) => stills.find((s) => s.id === id)).filter(Boolean)
   @media (max-width: 767px) {
     .services { padding: 56px 0 80px; }
     .services-body { gap: 32px; padding-top: 32px; }
-    .statement-col { gap: 32px; }
+    .statement-col { gap: 20px; }
+    .statement-text { gap: 16px; }
+    .statement-col :global(.me) { width: 104px; }
     .datasheet { padding: 4px 16px 16px; }
     .ds-row { flex-direction: column; gap: 6px; padding: 12px 0 14px; }
     .ds-row dt { width: auto; padding-top: 0; }

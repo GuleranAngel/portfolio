@@ -1,4 +1,39 @@
 {
+  "angel-dots": {
+    "width": 828,
+    "height": 828,
+    "widths": [
+      400,
+      640,
+      828
+    ],
+    "alpha": false,
+    "color": "rgb(24,24,8)",
+    "v": "60c8c2ed"
+  },
+  "angel-mirror": {
+    "width": 640,
+    "height": 640,
+    "widths": [
+      400,
+      640
+    ],
+    "alpha": false,
+    "color": "rgb(248,248,248)",
+    "v": "3ec7b212"
+  },
+  "angel-photo": {
+    "width": 828,
+    "height": 828,
+    "widths": [
+      400,
+      640,
+      828
+    ],
+    "alpha": false,
+    "color": "rgb(8,8,8)",
+    "v": "94bafe33"
+  },
   "atlas-anim-card": {
     "width": 528,
     "height": 333,

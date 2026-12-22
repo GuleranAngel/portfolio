@@ -27,7 +27,7 @@ const { num, title, lead, info, overview, deliverables, typeface, deck, next } =
         </div>
         <dl class="tb-info">
           {info.map(([k, v]) => (
-            <div class="tb-cell"><dt class="label c-grey-3">{k}</dt><dd>{v}</dd></div>
+            <div class="tb-cell"><dt class="label c-grey-3">{k}</dt><dd set:html={v} /></div>
           ))}
         </dl>
       </div>

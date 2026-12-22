@@ -388,16 +388,35 @@ function doom(body, _o, ctx) {
 
 const LEDE = 'I design brand identities that work flat, in 3D and in motion: the mark, the type, the app and the film, all from one idea.';
 
+const label = (p) => (p.status ? `${p.sector}, ${p.status}` : p.sector);
+
+// The portrait: drawn in dots, and the dots open into the photo on hover, on tap and from the keyboard
+const portrait = (sizes) => {
+  const pic = (o, cls) => `<picture class="${cls}"><source type="image/avif" srcset="${o.avif}" sizes="${sizes}"><img src="${o.webp.split(' ')[0]}" srcset="${o.webp}" sizes="${sizes}" alt="" width="828" height="828" decoding="async" draggable="false"></picture>`;
+  return `<button type="button" class="me" aria-pressed="false" aria-label="Show Angel’s photo">${pic(DATA.portrait.dots, 'me__dots')}${pic(DATA.portrait.photo, 'me__photo')}</button>`;
+};
+function wirePortrait(body) {
+  const b = body.querySelector('.me');
+  let by = '';
+  // hover goes by the pointer, not by what the browser says about the screen: a touch laptop can have a mouse too
+  b.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') b.classList.add('is-over'); });
+  b.addEventListener('pointerleave', () => b.classList.remove('is-over'));
+  b.addEventListener('pointerdown', (e) => { by = e.pointerType; });
+  // only a tap or a key press keeps the photo on
+  b.addEventListener('click', () => { if (by !== 'mouse') b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true')); by = ''; });
+}
+
 function about(body, _o, ctx) {
-  body.innerHTML = `<article class="doc">
+  body.innerHTML = `<div class="about-box"><div class="about"><article class="doc">
     <h2>${esc(PERSON.name)}</h2>
     <p class="doc__role">${esc(PERSON.role)}. ${esc(PERSON.base)}.</p>
     <p>${esc(LEDE)}</p>
     <h3>Selected work</h3>
-    <ul class="doc__work">${PROJECTS.map((p) => `<li><button type="button" data-open="${p.id}">${esc(p.name)}</button><span>${esc(p.sector)}</span></li>`).join('')}</ul>
+    <ul class="doc__work">${PROJECTS.map((p) => `<li><button type="button" data-open="${p.id}">${esc(p.name)}</button><span>${esc(label(p))}</span></li>`).join('')}</ul>
     <p>Ten years of logos, brand systems, 3D and motion, for founders and for studios.</p>
     <p><a href="mailto:${PERSON.email}"${ctx.mode === 'desk' ? ' data-mail=""' : ''}>${esc(PERSON.email)}</a></p>
-  </article>`;
+  </article>${portrait(ctx.mode === 'desk' ? '480px' : '100vw')}</div></div>`;
+  wirePortrait(body);
   body.querySelectorAll('a[data-mail]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); ctx.open('mail', {}, a); }));
   body.querySelectorAll('[data-open]').forEach((b) => b.addEventListener('click', () => ctx.open(b.dataset.open, {}, b)));
 }
@@ -685,7 +704,7 @@ function info(body, { file, p } = {}, ctx) {
   const proj = p || (file && file.p);
   const rows = file
     ? [['Kind', file.type === 'video' ? 'Video loop' : 'Image'], ['Project', proj.name], ['Size', `${file.w} × ${file.h}`], ['Position', proj.kind === 'posters' ? `Poster ${proj.files.indexOf(file) + 1} of ${proj.files.length}` : `${file.n} of ${proj.files.length} in the Behance presentation`]]
-    : [['Kind', proj.kind === 'posters' ? 'Poster series' : 'Folder'], ['Sector', proj.sector], ['Items', String(proj.files.length)], ['Case study', proj.url]];
+    : [['Kind', proj.kind === 'posters' ? 'Poster series' : 'Folder'], ['Sector', label(proj)], ['Items', String(proj.files.length)], ['Case study', proj.url]];
   ctx.setTitle(`${file ? file.name : proj.name} info`);
   body.innerHTML = `<div class="info"><div class="info__head">${file ? `<img src="${file.thumb}" alt="">` : glyph(proj.kind === 'posters' ? 'posters' : 'folder', { p: proj })}<h2>${esc(file ? file.cap : proj.name)}</h2></div>
     <dl>${rows.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl></div>`;
@@ -705,11 +724,13 @@ function welcome(body, _o, ctx) {
         ${mailBtn(ctx)}
         <button class="os-btn" type="button" data-a="copy">Copy email</button>
       </div>
+      <div class="hello__me">${portrait('176px')}<p class="hello__open">Open to new projects and roles</p></div>
       <p class="hello__alt">Prefer a normal website? <a href="${NORMAL_URL}" data-switch>Switch to it</a></p>
     </div>
   </div></div>`;
   body.querySelectorAll('[data-open]').forEach((b) => b.addEventListener('click', () => ctx.open(b.dataset.open, {}, b)));
   wireMail(body, ctx);
+  wirePortrait(body);
   body.querySelector('[data-a=copy]').addEventListener('click', () => copyEmail(ctx));
 }
 // the four pictures load while the boot text runs, so the window opens complete
@@ -718,14 +739,14 @@ export const warmWelcome = () => PROJECTS.forEach((p) => { const i = new Image()
 // ---------------------------------------------------------------- registry
 // size = desktop window size; narrow = the size to use when the screen can't fit that width; route = the #hash that opens it
 export const APPS = {
-  welcome: { title: 'Welcome', size: [900, 512], narrow: [640, 780], route: '', build: welcome },
+  welcome: { title: 'Welcome', size: [900, 512], narrow: [640, 860], route: '', build: welcome },
   work: { title: 'Work', size: [880, 600], route: 'work', build: (b, o, c) => folder(b, { name: 'Work' }, c) },
   topout: { title: 'Work / Topout', size: [880, 620], route: 'topout', build: (b, o, c) => folder(b, { name: 'Topout' }, c) },
   atlas: { title: 'Work / Atlas Pay', size: [880, 620], route: 'atlas', build: (b, o, c) => folder(b, { name: 'Atlas Pay' }, c) },
   pog: { title: 'Work / POG', size: [880, 620], route: 'pog', build: (b, o, c) => folder(b, { name: 'POG' }, c) },
   mai: { title: 'One Face, Six Words', size: [1000, 730], route: 'one-face-six-words', build: posters, dark: true },
   viewer: { title: '', size: [960, 660], build: viewer, dark: true },
-  about: { title: 'about.txt', size: [520, 540], route: 'about', build: about },
+  about: { title: 'about.txt', size: [920, 576], route: 'about', build: about },
   contact: { title: 'contact.vcf', size: [460, 380], route: 'contact', build: contact },
   mail: { title: 'New message', size: [560, 440], build: mail },
   term: { title: 'Terminal', size: [660, 420], route: 'terminal', build: terminal, dark: true },

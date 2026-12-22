@@ -29,11 +29,11 @@ function filesOf(id: string) {
 }
 
 const PROJECTS = [
-  { id: 'topout', name: 'Topout', sector: 'Bouldering gym', color: '#ff4b1f', url: '/work/topout',
+  { id: 'topout', name: 'Topout', sector: 'Bouldering gym', status: 'self-initiated', color: '#ff4b1f', url: '/work/topout',
     desc: 'A brand for a bouldering gym built around Board B, a wall with a light under every hold. The mark, a dot typeface, the app and the screens all come from that one lit hold.' },
-  { id: 'atlas', name: 'Atlas Pay', sector: 'Cross-border payments', color: '#3d63ff', url: '/work/atlas-pay',
+  { id: 'atlas', name: 'Atlas Pay', sector: 'Cross-border payments', status: 'self-initiated', color: '#3d63ff', url: '/work/atlas-pay',
     desc: 'A payments brand for businesses that move money across borders. The mark is a set of rays from a single origin inside a circle, built to work flat, embossed and lit.' },
-  { id: 'pog', name: 'POG', sector: 'Streaming and gaming', color: '#ff005d', url: '/work/pog',
+  { id: 'pog', name: 'POG', sector: 'Streaming and gaming', status: 'client work', color: '#ff005d', url: '/work/pog',
     desc: 'An identity for a streamer and content creator, built around a character with a whole range of reactions, so the brand can react as fast as chat does.' }
 ].map((p) => ({ ...p, files: filesOf(p.id) }));
 
@@ -65,8 +65,12 @@ PROJECTS.push({
   })
 } as any);
 
+// Angel in dots and as a photo: the same frame twice, so one can turn into the other
+const portrait = (name: string) => Object.fromEntries(['avif', 'webp'].map((ext) => [ext, IMGS[name].widths.map((w) => `/img/${name}-${w}.${ext}?v=${IMGS[name].v} ${w}w`).join(', ')]));
+
 const data = {
   person: { name: site.name, role: site.role, base: 'Based in Romania', email: site.email, behance: site.behance, linkedin: site.linkedin },
+  portrait: { dots: portrait('angel-dots'), photo: portrait('angel-photo') },
   normal: '/site',
   projects: PROJECTS.map((p) => ({ ...p, cover: COVERS[p.id] })),
   gallery: buildGallery(stills, versioned),
