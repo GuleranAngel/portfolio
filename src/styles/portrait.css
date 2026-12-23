@@ -1,0 +1,15 @@
+/* The portrait (src/scripts/portrait.js). The photo lies on top of the dots behind a mask of small holes; the holes
+   grow until they meet. Holes and dots share one grid, so they line up while it opens.
+   The slot gets its size where it is used; --me is the size of the picture, set by the script. */
+@property --me-r { syntax: '<percentage>'; inherits: false; initial-value: -14%; }
+@property --me-a { syntax: '<number>'; inherits: false; initial-value: 0; }
+.me-slot { --me: 162px; display: flex; align-items: flex-end; }
+.me { position: relative; flex: none; display: block; width: var(--me); height: var(--me); padding: 0; border: 0; overflow: hidden; background: #ff4f1f; cursor: default; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+.me__art { position: absolute; left: 0; bottom: 0; display: block; width: var(--me); height: var(--me); }
+.me__dots, .me__photo, .me__photo img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; max-width: none; pointer-events: none; }
+.me__photo { --me-r: -14%; --me-a: 0; --holes: 26; /* four of the 104 dots per hole */
+  mask: radial-gradient(circle farthest-corner, #000 var(--me-r), transparent calc(var(--me-r) + 14%)) 0 0 / calc(100% / var(--holes)) calc(100% / var(--holes)), linear-gradient(rgb(0 0 0 / var(--me-a)) 0 0);
+  transition: --me-r .55s cubic-bezier(.3, .1, .3, 1), --me-a .15s linear; }
+.me--small .me__photo { --holes: 27; } /* two of the 54 dots per hole */
+.me.is-ready.is-over .me__photo, .me.is-ready[aria-pressed="true"] .me__photo { --me-r: 100%; --me-a: 1; transition-delay: 0s, .42s; }
+@media (prefers-reduced-motion: reduce) { .me .me__photo { transition: none; } }

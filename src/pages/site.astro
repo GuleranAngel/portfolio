@@ -5,6 +5,9 @@ import Picture from '../components/Picture.astro';
 import LoopVideo from '../components/LoopVideo.astro';
 import Contact from '../components/Contact.astro';
 import { versioned } from '../data/asset-version';
+import { PORTRAIT } from '../data/portrait';
+import { portraitHTML } from '../scripts/portrait.js';
+import '../styles/portrait.css';
 import stills from '../../public/os/gallery/stills.json';
 
 const services = [
@@ -124,7 +127,7 @@ const strip = PICKS.map((id) => stills.find((s) => s.id === id)).filter(Boolean)
               <span class="label c-accent">04</span>
               <h3 class="p-name" id="p4-title">One Face, Six Words</h3>
             </div>
-            <span class="label c-grey-3 p-sector">Poster series</span>
+            <span class="label c-grey-3 p-sector">Poster series, self-initiated</span>
           </div>
           <a class="btn btn-primary p-cta" href="/work/one-face-six-words" aria-label="View case study: One Face, Six Words"><span>View case study</span><span class="arrow" aria-hidden="true">→</span></a>
           <div class="p-media">
@@ -162,7 +165,7 @@ const strip = PICKS.map((id) => stills.find((s) => s.id === id)).filter(Boolean)
       <Divider tag="Services" id="services-title" />
       <div class="services-body">
         <div class="statement-col">
-          <Picture class="me" name="angel-mirror" alt="Angel Guleran" sizes="196px" />
+          <Fragment set:html={portraitHTML(PORTRAIT, 'small', 'w', '216px')} />
           <div class="statement-text">
             <p class="label c-accent">Approach</p>
             <p class="statement">One designer on the whole project, start to finish.</p>
@@ -183,6 +186,8 @@ const strip = PICKS.map((id) => stills.find((s) => s.id === id)).filter(Boolean)
   <Contact />
   <script>
     import '../scripts/hero.ts';
+    import { wirePortrait } from '../scripts/portrait.js';
+    wirePortrait(document);
   </script>
 </Base>
 
@@ -287,8 +292,8 @@ const strip = PICKS.map((id) => stills.find((s) => s.id === id)).filter(Boolean)
   .statement-col { display: flex; align-items: flex-start; gap: 32px; max-width: 700px; }
   .statement-text { display: flex; flex-direction: column; gap: 28px; }
   @media (min-width: 1200px) { .statement-text .statement { font-size: clamp(36px, 3.05vw, 44px); letter-spacing: -0.02em; } }
-  .statement-col :global(.me) { flex: none; display: block; width: clamp(140px, 13.6vw, 196px); }
-  .statement-col :global(.me img) { display: block; width: 100%; height: auto; }
+  .statement-col :global(.me-slot) { flex: none; width: 216px; }
+  @media (min-width: 1200px) and (max-width: 1359px) { .statement-col :global(.me-slot) { width: 162px; } }
   .datasheet { width: 532px; flex: none; background: var(--surface-raised); padding: 12px 28px 20px; }
   .ds-row { display: flex; gap: 24px; padding: 16px 0 18px; border-top: 1px solid var(--rule); }
   .ds-row:first-child { border-top: 0; }
@@ -304,7 +309,7 @@ const strip = PICKS.map((id) => stills.find((s) => s.id === id)).filter(Boolean)
     .services-body { gap: 32px; padding-top: 32px; }
     .statement-col { gap: 20px; }
     .statement-text { gap: 16px; }
-    .statement-col :global(.me) { width: 104px; }
+    .statement-col :global(.me-slot) { width: 108px; }
     .datasheet { padding: 4px 16px 16px; }
     .ds-row { flex-direction: column; gap: 6px; padding: 12px 0 14px; }
     .ds-row dt { width: auto; padding-top: 0; }

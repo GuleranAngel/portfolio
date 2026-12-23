@@ -6,11 +6,13 @@ import Base from '../layouts/Base.astro';
 import { site } from '../data/site';
 import { versioned } from '../data/asset-version';
 import '../styles/os.css';
+import '../styles/portrait.css';
 import '../styles/wall.css';
 import manifest from '../../public/os/work/manifest.json';
 import stills from '../../public/os/gallery/stills.json';
 import { buildGallery } from '../data/gallery.mjs';
 import images from '../data/images.json';
+import { PORTRAIT } from '../data/portrait';
 import { POSTERS } from '../data/one-face-six-words';
 
 // Every module of each Behance presentation, in Behance order (built by the media script into public/os/work)
@@ -51,7 +53,7 @@ type Img = { width: number; height: number; widths: number[]; v: string };
 const IMGS = images as Record<string, Img>;
 const imgUrl = (name: string, w: number) => `/img/${name}-${w}.webp?v=${IMGS[name].v}`;
 PROJECTS.push({
-  id: 'mai', name: 'One Face, Six Words', sector: 'Poster series', color: '#ecebe6', url: '/work/one-face-six-words', kind: 'posters',
+  id: 'mai', name: 'One Face, Six Words', sector: 'Poster series', status: 'self-initiated', color: '#ecebe6', url: '/work/one-face-six-words', kind: 'posters',
   desc: 'Portraits of Mai, a Korean live streamer, on a brief I set myself: how many ways can one grid hold a face? Six Korean words, six ways to build a page.',
   files: POSTERS.map((p, i) => {
     const im = IMGS[p.img];
@@ -65,12 +67,9 @@ PROJECTS.push({
   })
 } as any);
 
-// Angel in dots and as a photo: the same frame twice, so one can turn into the other
-const portrait = (name: string) => Object.fromEntries(['avif', 'webp'].map((ext) => [ext, IMGS[name].widths.map((w) => `/img/${name}-${w}.${ext}?v=${IMGS[name].v} ${w}w`).join(', ')]));
-
 const data = {
   person: { name: site.name, role: site.role, base: 'Based in Romania', email: site.email, behance: site.behance, linkedin: site.linkedin },
-  portrait: { dots: portrait('angel-dots'), photo: portrait('angel-photo') },
+  portrait: PORTRAIT,
   normal: '/site',
   projects: PROJECTS.map((p) => ({ ...p, cover: COVERS[p.id] })),
   gallery: buildGallery(stills, versioned),

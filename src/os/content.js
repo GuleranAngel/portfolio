@@ -3,6 +3,7 @@
 // The data (projects and every module of each Behance presentation, in order) is written into the page at build time.
 import { onLongPress } from './press.js';
 import { gallery } from './gallery.js';
+import { portraitHTML, wirePortrait } from '../scripts/portrait.js';
 export const DATA = JSON.parse(document.getElementById('aos-data').textContent);
 export const PERSON = DATA.person;
 export const PROJECTS = DATA.projects;
@@ -390,22 +391,6 @@ const LEDE = 'I design brand identities that work flat, in 3D and in motion: the
 
 const label = (p) => (p.status ? `${p.sector}, ${p.status}` : p.sector);
 
-// The portrait: drawn in dots, and the dots open into the photo on hover, on tap and from the keyboard
-const portrait = (sizes) => {
-  const pic = (o, cls) => `<picture class="${cls}"><source type="image/avif" srcset="${o.avif}" sizes="${sizes}"><img src="${o.webp.split(' ')[0]}" srcset="${o.webp}" sizes="${sizes}" alt="" width="828" height="828" decoding="async" draggable="false"></picture>`;
-  return `<button type="button" class="me" aria-pressed="false" aria-label="Show Angel’s photo">${pic(DATA.portrait.dots, 'me__dots')}${pic(DATA.portrait.photo, 'me__photo')}</button>`;
-};
-function wirePortrait(body) {
-  const b = body.querySelector('.me');
-  let by = '';
-  // hover goes by the pointer, not by what the browser says about the screen: a touch laptop can have a mouse too
-  b.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') b.classList.add('is-over'); });
-  b.addEventListener('pointerleave', () => b.classList.remove('is-over'));
-  b.addEventListener('pointerdown', (e) => { by = e.pointerType; });
-  // only a tap or a key press keeps the photo on
-  b.addEventListener('click', () => { if (by !== 'mouse') b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true')); by = ''; });
-}
-
 function about(body, _o, ctx) {
   body.innerHTML = `<div class="about-box"><div class="about"><article class="doc">
     <h2>${esc(PERSON.name)}</h2>
@@ -415,7 +400,7 @@ function about(body, _o, ctx) {
     <ul class="doc__work">${PROJECTS.map((p) => `<li><button type="button" data-open="${p.id}">${esc(p.name)}</button><span>${esc(label(p))}</span></li>`).join('')}</ul>
     <p>Ten years of logos, brand systems, 3D and motion, for founders and for studios.</p>
     <p><a href="mailto:${PERSON.email}"${ctx.mode === 'desk' ? ' data-mail=""' : ''}>${esc(PERSON.email)}</a></p>
-  </article>${portrait(ctx.mode === 'desk' ? '480px' : '100vw')}</div></div>`;
+  </article>${portraitHTML(DATA.portrait, 'large', 'box', ctx.mode === 'desk' ? '520px' : '100vw')}</div></div>`;
   wirePortrait(body);
   body.querySelectorAll('a[data-mail]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); ctx.open('mail', {}, a); }));
   body.querySelectorAll('[data-open]').forEach((b) => b.addEventListener('click', () => ctx.open(b.dataset.open, {}, b)));
@@ -724,7 +709,7 @@ function welcome(body, _o, ctx) {
         ${mailBtn(ctx)}
         <button class="os-btn" type="button" data-a="copy">Copy email</button>
       </div>
-      <div class="hello__me">${portrait('176px')}<p class="hello__open">Open to new projects and roles</p></div>
+      <div class="hello__me">${portraitHTML(DATA.portrait, 'small', 'h', '176px')}<p class="hello__open">Open to new projects and roles</p></div>
       <p class="hello__alt">Prefer a normal website? <a href="${NORMAL_URL}" data-switch>Switch to it</a></p>
     </div>
   </div></div>`;
@@ -733,8 +718,11 @@ function welcome(body, _o, ctx) {
   wirePortrait(body);
   body.querySelector('[data-a=copy]').addEventListener('click', () => copyEmail(ctx));
 }
-// the four pictures load while the boot text runs, so the window opens complete
-export const warmWelcome = () => PROJECTS.forEach((p) => { const i = new Image(); if (p.cover.srcset) { i.sizes = '240px'; i.srcset = p.cover.srcset; } i.src = p.cover.src; });
+// the four pictures and the portrait load while the boot text runs, so the window opens complete
+export const warmWelcome = () => {
+  PROJECTS.forEach((p) => { const i = new Image(); if (p.cover.srcset) { i.sizes = '240px'; i.srcset = p.cover.srcset; } i.src = p.cover.src; });
+  new Image().src = DATA.portrait.small.src;
+};
 
 // ---------------------------------------------------------------- registry
 // size = desktop window size; narrow = the size to use when the screen can't fit that width; route = the #hash that opens it
@@ -746,7 +734,7 @@ export const APPS = {
   pog: { title: 'Work / POG', size: [880, 620], route: 'pog', build: (b, o, c) => folder(b, { name: 'POG' }, c) },
   mai: { title: 'One Face, Six Words', size: [1000, 730], route: 'one-face-six-words', build: posters, dark: true },
   viewer: { title: '', size: [960, 660], build: viewer, dark: true },
-  about: { title: 'about.txt', size: [920, 576], route: 'about', build: about },
+  about: { title: 'about.txt', size: [960, 560], route: 'about', build: about },
   contact: { title: 'contact.vcf', size: [460, 380], route: 'contact', build: contact },
   mail: { title: 'New message', size: [560, 440], build: mail },
   term: { title: 'Terminal', size: [660, 420], route: 'terminal', build: terminal, dark: true },
